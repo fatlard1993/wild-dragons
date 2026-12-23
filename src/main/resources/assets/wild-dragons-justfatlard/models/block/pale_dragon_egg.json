@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:block/dragon_egg",
+	"textures": {
+		"particle": "wild-dragons-justfatlard:block/pale_dragon_egg",
+		"all": "wild-dragons-justfatlard:block/pale_dragon_egg"
+	}
+}

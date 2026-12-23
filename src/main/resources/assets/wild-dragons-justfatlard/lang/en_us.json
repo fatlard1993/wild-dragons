@@ -1,0 +1,14 @@
+{
+	"entity.wild-dragons-justfatlard.gilded_dragon": "Gilded Dragon",
+	"block.wild-dragons-justfatlard.gilded_dragon_egg": "Gilded Dragon Egg",
+	"item.wild-dragons-justfatlard.gilded_dragon_spawn_egg": "Gilded Dragon Spawn Egg",
+	"structure.wild-dragons-justfatlard.gilded_roost": "Gilded Roost",
+	"entity.wild-dragons-justfatlard.chorus_dragon": "Chorus Dragon",
+	"block.wild-dragons-justfatlard.chorus_dragon_egg": "Chorus Dragon Egg",
+	"item.wild-dragons-justfatlard.chorus_dragon_spawn_egg": "Chorus Dragon Spawn Egg",
+	"structure.wild-dragons-justfatlard.chorus_roost": "Chorus Roost",
+	"entity.wild-dragons-justfatlard.pale_dragon": "Pale Dragon",
+	"block.wild-dragons-justfatlard.pale_dragon_egg": "Pale Dragon Egg",
+	"item.wild-dragons-justfatlard.pale_dragon_spawn_egg": "Pale Dragon Spawn Egg",
+	"structure.wild-dragons-justfatlard.pale_roost": "Pale Roost"
+}

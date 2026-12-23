@@ -1,0 +1,10 @@
+{
+	"group": "Creatures",
+	"overview": "Three wild dragons roost in the far End, each with a fight of her own and one egg to win from her",
+	"versions": {
+		"0.1.0": [
+			"Gilded, chorus and pale dragons roost on the End's outer islands, from 2,000 blocks out and more of them the further you go.",
+			"Each guards her roost in her own way, lands when she tires, and leaves her egg when she is killed."
+		]
+	}
+}

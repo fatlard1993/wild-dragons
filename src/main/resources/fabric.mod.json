@@ -1,0 +1,43 @@
+{
+	"schemaVersion": 1,
+	"id": "wild-dragons-justfatlard",
+	"version": "${version}",
+	"name": "Wild Dragons",
+	"description": "Gilded, chorus and pale dragons roost in the far End, each with a fight of her own and an egg to win from her",
+	"authors": [
+		"justfatlard"
+	],
+	"contact": {
+		"homepage": "https://github.com/fatlard1993/wild-dragons",
+		"sources": "https://github.com/fatlard1993/wild-dragons",
+		"issues": "https://github.com/fatlard1993/wild-dragons/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/wild-dragons-justfatlard/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"justfatlard.wild_dragons.Main"
+		],
+		"baby-ender-dragon": [
+			"justfatlard.wild_dragons.integration.RaisedDragons"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${loaderVersion}",
+		"minecraft": "${minecraftDependency}",
+		"java": ">=25",
+		"pandorical": ">=15.21.0",
+		"fabric-api": "${fabricApiVersion}"
+	},
+	"suggests": {
+		"baby-ender-dragon-justfatlard": ">=0.2.0"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.donate": "https://github.com/sponsors/fatlard1993"
+			}
+		}
+	}
+}

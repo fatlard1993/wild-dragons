@@ -1,0 +1,47 @@
+# The dragons
+
+Each is built from the ender dragon's own parts, in her own proportions: the gilded dragon broad and plated, the chorus dragon long in the neck and tail, the pale dragon slight, on wings too big for her.
+
+![A gilded dragon in flight against the End's dark sky, a wing raised, its membrane dark between pale bones](../screenshots/gilded-dragon-in-flight.jpg)
+
+| | Gilded | Chorus | Pale |
+|---|---|---|---|
+| Size, beside the ender dragon | 60 to 75% | 42 to 52% | 25 to 35% |
+| Health | 120 | 90 | 70 |
+| Armor | 8 | 4 | none |
+| Swoop, on normal difficulty | 12 | 7 | 5 |
+| Breath | none | 3, once a breath, and a short warp | 2, up to three times a breath, with frost |
+| Attacks before she tires | 3 | 4 | 5 |
+| Seconds spent on the ground | 8 | 7 | 6 |
+
+## Beside the End's other creatures
+
+| | Health | Blow |
+|---|---|---|
+| Enderman | 40 | 7 |
+| Shulker | 30, and 20 armor when shut | 4 |
+| Elder guardian, for a miniboss | 80 | 8 |
+| Ravager | 100 | 12 |
+| **Wild dragons** | **70 to 120** | **5 to 12** |
+| The ender dragon | 200, healed by crystals | 10 |
+
+So one is tougher than anything else you meet out there, and well short of the ender dragon.
+
+## A fight
+
+1. **Circling.** She flies round you, about eight blocks up, and growls when she is about to attack.
+2. **Swooping.** She hangs in the air a moment, half a second to a second, then dives. She can turn only a little on the way, so stepping aside late works better than running.
+3. **Breathing.** The chorus and pale dragons take turns between swooping and breathing. Her jaw lights for a second first, and then she breathes along where she is looking, 12 blocks at most, and turns only slowly: go round her, or get something solid between you.
+4. **Tiring.** After her attacks she goes home and lies down on her roost with her head low. She still bites, half as hard, at anybody in front of her, so come from the side. If she loses about a third of her health there she is up at once.
+
+One who cannot see you for a while, because you are under a roof, goes and lies down too.
+
+## The small print
+
+- **The gilded dragon's throw** never sends you off an island: with no ground that way, her blow only lifts you.
+- **The chorus dragon's breath** only ever puts you down with ground under you and on every side, up to eight blocks away. If there is no such place she hurts you and leaves you where you are. It takes you out of a glide.
+- **The chorus dragon blinks** when she is hit in the air, no more than once in three seconds.
+- **The pale dragon's frost** is powder snow's: any piece of leather armor keeps it off you, though not the slowness.
+- **A shield** stops the swoop, the bite, and either breath, with what the breath does.
+- **Left alone she heals** two health a second.
+- **On peaceful** she is still there, and fights nobody.

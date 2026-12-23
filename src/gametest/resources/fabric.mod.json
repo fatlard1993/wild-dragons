@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "wild-dragons-gametest",
+	"version": "1.0.0",
+	"name": "Wild Dragons tests",
+	"description": "Loads the mod, fights each dragon, takes her egg, raises it, and sites roosts in the End.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"justfatlard.wild_dragons.gametest.SmokeTest",
+			"justfatlard.wild_dragons.gametest.EachHasHerSize",
+			"justfatlard.wild_dragons.gametest.EachHasHerAttack",
+			"justfatlard.wild_dragons.gametest.NobodyIsWarpedOverTheVoid",
+			"justfatlard.wild_dragons.gametest.SheKeepsToHerRoost",
+			"justfatlard.wild_dragons.gametest.SheTiresAndLands",
+			"justfatlard.wild_dragons.gametest.OneEggAKill",
+			"justfatlard.wild_dragons.gametest.RoostsAreFarOut",
+			"justfatlard.wild_dragons.gametest.EggsHatchTheirOwnKind",
+			"justfatlard.wild_dragons.gametest.TheyAreThereAfterAReload",
+			"justfatlard.wild_dragons.gametest.Showcase"
+		]
+	},
+	"depends": {
+		"wild-dragons-justfatlard": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

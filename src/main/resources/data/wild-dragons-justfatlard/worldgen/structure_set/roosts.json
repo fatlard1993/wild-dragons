@@ -1,0 +1,38 @@
+{
+	"structures": [
+		{
+			"structure": "wild-dragons-justfatlard:gilded_roost",
+			"weight": 1
+		},
+		{
+			"structure": "wild-dragons-justfatlard:chorus_roost",
+			"weight": 1
+		},
+		{
+			"structure": "wild-dragons-justfatlard:pale_roost",
+			"weight": 1
+		}
+	],
+	"placement": {
+		"type": "wild-dragons-justfatlard:far",
+		"spacing": 24,
+		"separation": 8,
+		"salt": 1893047713,
+		"nearest": 2000,
+		"commonest": 8000,
+		"clear": [
+			{
+				"set": "minecraft:end_cities",
+				"chunks": 5
+			},
+			{
+				"set": "endermen-nests-justfatlard:dens",
+				"chunks": 5
+			},
+			{
+				"set": "endermen-nests-justfatlard:warrens",
+				"chunks": 6
+			}
+		]
+	}
+}

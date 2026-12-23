@@ -1,0 +1,25 @@
+{
+	"parent": "minecraft:end/root",
+	"display": {
+		"icon": {
+			"id": "wild-dragons-justfatlard:gilded_dragon_egg"
+		},
+		"title": "Not the Only One",
+		"description": "Kill a wild dragon in the far End",
+		"frame": "challenge"
+	},
+	"criteria": {
+		"slain": {
+			"trigger": "minecraft:player_killed_entity",
+			"conditions": {
+				"entity": {
+					"type": "minecraft:entity_properties",
+					"entity": "this",
+					"predicate": {
+						"minecraft:entity_type": "#wild-dragons-justfatlard:wild_dragons"
+					}
+				}
+			}
+		}
+	}
+}

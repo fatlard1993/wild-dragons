@@ -1,0 +1,8 @@
+{
+	"type": "wild-dragons-justfatlard:roost",
+	"kind": "pale_dragon",
+	"biomes": "#wild-dragons-justfatlard:has_structure/pale_roost",
+	"spawn_overrides": {},
+	"step": "surface_structures",
+	"terrain_adaptation": "none"
+}

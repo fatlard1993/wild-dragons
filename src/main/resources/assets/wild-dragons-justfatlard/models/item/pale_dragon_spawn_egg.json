@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "wild-dragons-justfatlard:item/pale_dragon_spawn_egg"
+	}
+}

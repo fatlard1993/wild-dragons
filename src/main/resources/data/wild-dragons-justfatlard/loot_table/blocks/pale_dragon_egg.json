@@ -1,0 +1,15 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "wild-dragons-justfatlard:pale_dragon_egg"
+				}
+			],
+			"rolls": 1
+		}
+	],
+	"random_sequence": "wild-dragons-justfatlard:blocks/pale_dragon_egg"
+}

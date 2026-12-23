@@ -1,0 +1,8 @@
+{
+	"type": "wild-dragons-justfatlard:roost",
+	"kind": "gilded_dragon",
+	"biomes": "#wild-dragons-justfatlard:has_structure/gilded_roost",
+	"spawn_overrides": {},
+	"step": "surface_structures",
+	"terrain_adaptation": "none"
+}
