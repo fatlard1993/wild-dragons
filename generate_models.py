@@ -127,6 +127,33 @@ def tail_end(kind):
         for i, (turn, long) in enumerate(((-0.75, 11), (-0.36, 15), (0, 18), (0.36, 15), (0.75, 11)))})
 
 
+# How much of a kind's own horns, ridge and tail end a hatchling of hers has at each of Baby Ender Dragon's
+# stages. Those bodies are that mod's; read from beside this one for the names of their parts.
+GROWN = {"baby": 0.45, "young": 0.6, "adolescent": 0.78, "young_adult": 0.92}
+HATCHLINGS = os.path.join(HERE, "../baby-ender-dragon/src/main/resources/assets/baby-ender-dragon-justfatlard/pandorical/entity_models")
+
+
+def names(parts):
+    return [n for name, p in parts.items() for n in (name, *names(p.get("children", {})))]
+
+
+def hatchling(kind, stage):
+    """What a stage's body has in place of the ender dragon's horns and plates, each piece shrunk toward the skin it stands on."""
+    grown = GROWN[stage]
+    model = json.load(open(os.path.join(HATCHLINGS, f"{stage}.json")))
+    links = sorted((n for n in names(model["parts"]) if re.fullmatch(r"(neck|tail)\d+", n)), key=lambda n: (n[:4], int(n[4:])))
+    add = {}
+    for name in links:
+        add[name] = {"ridge": part((0, -5 + 5 * grown, 0), cubes=ridge(kind, int(name[4:])), scale=grown)}
+    add[[n for n in links if n.startswith("tail")][-1]]["tail_end"] = dict(tail_end(kind), scale=grown)
+    add["head"] = {"horns": part(children={name: dict(p, scale=grown) for name, p in crown(kind).items()})}
+    # None in the middle of her back, where a rider sits once she is big enough to carry one.
+    back = (-22, 20) if stage in ("adolescent", "young_adult") else (-22, -8, 6, 20)
+    add["body"] = {"back": part(children={f"back{i}": part((0, -12 + 7.5 * grown, z), cubes=ridge(kind, 2 * i), scale=round(1.5 * grown, 3))
+        for i, z in enumerate(back)})}
+    return {"add": add}
+
+
 def chain(kind, count, name, first, rest, rise, last=None):
     link = last
     for i in reversed(range(count)):
@@ -341,6 +368,8 @@ def main():
                 raise SystemExit(f"{kind}_{clip} moves {sorted(missing)}, which the model has not got")
             write(os.path.join(ASSETS, "animations", f"{kind}_{clip}.json"), animation)
         write(os.path.join(ASSETS, "pandorical/entity_models", f"{kind}.json"), m)
+        for stage in GROWN:
+            write(os.path.join(ASSETS, "pandorical/entity_models/hatchling", kind, f"{stage}.json"), hatchling(kind, stage))
         print(kind, "scale", m["parts"]["dragon"]["scale"])
 
 

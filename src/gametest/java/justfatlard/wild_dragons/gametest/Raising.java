@@ -69,6 +69,13 @@ final class Raising {
 		grown.getFirst().discard();
 	}
 
+	/** Each read back from its save in its place, as one already growing when a world is opened: their new ids. */
+	static int[] reloaded(ServerLevel level, int[] ids) {
+		int[] loaded = new int[ids.length];
+		for (int i = 0; i < ids.length; i++) loaded[i] = reloaded(level, (Hatchling) level.getEntity(ids[i])).getId();
+		return loaded;
+	}
+
 	private static Hatchling reloaded(ServerLevel level, Hatchling old) {
 		Hatchling loaded = Kit.loaded(level, old);
 		old.discard();
@@ -76,9 +83,29 @@ final class Raising {
 		return loaded;
 	}
 
+	/** One at each stage in a row, smallest first, standing still; their ids. */
+	static int[] row(ServerLevel level, BlockPos base, DragonKind kind) {
+		int[] ids = new int[Stage.values().length];
+		double x = -6;
+		for (Stage stage : Stage.values()) {
+			Hatchling hatchling = leave(level, base, kind, stage);
+			hatchling.setNoAi(true);
+			hatchling.snapTo(base.getX() + 0.5 + x, base.getY(), base.getZ() + 0.5, 90F, 0F);
+			hatchling.setYHeadRot(90F);
+			hatchling.setYBodyRot(90F);
+			ids[stage.ordinal()] = hatchling.getId();
+			x += 1.5 + stage.width * 2;
+		}
+		return ids;
+	}
+
 	/** Left in the world for a real save and load. */
 	static void leave(ServerLevel level, BlockPos at, DragonKind kind) {
-		Hatchling hatchling = (Hatchling) justfatlard.baby_ender_dragon.Hatchlings.type(Stage.values()[1])
+		leave(level, at, kind, Stage.values()[1]);
+	}
+
+	private static Hatchling leave(ServerLevel level, BlockPos at, DragonKind kind, Stage stage) {
+		Hatchling hatchling = (Hatchling) justfatlard.baby_ender_dragon.Hatchlings.type(stage)
 			.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
 		var saved = Kit.save(hatchling);
 		saved.putString("breed", Main.id(kind.id).toString());
@@ -86,6 +113,7 @@ final class Raising {
 		hatchling.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0F, 0F);
 		hatchling.setPersistenceRequired();
 		level.addFreshEntity(hatchling);
+		return hatchling;
 	}
 
 	static void stillThere(ServerLevel level, BlockPos round, DragonKind kind) {

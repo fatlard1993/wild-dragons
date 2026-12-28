@@ -35,7 +35,7 @@ Each has horns, a ridge and a tail of her own, so you can tell her by her outlin
 
 **Every wild dragon leaves one egg of her own kind when she dies**, and there is no other way to get one: none in her roost, none in any chest. One that dies over the void leaves it on her roost.
 
-With [Baby Ender Dragon](https://github.com/fatlard1993/baby-ender-dragon) the egg hatches in lava, as the ender dragon's does, and grows through the same four stages in its own colours. A grown one is a wild dragon again and roosts where it grew up. On its own the egg is a trophy.
+With [Baby Ender Dragon](https://github.com/fatlard1993/baby-ender-dragon) the egg hatches in lava, as the ender dragon's does, and grows through the same four stages in its own colours, her horns, ridge and tail growing in from nubs. A grown one is a wild dragon again and roosts where it grew up. On its own the egg is a trophy.
 
 ## Learn more
 

@@ -23,7 +23,7 @@ Server-side. Drop the jar in the server's `mods/` alongside Pandorical 15.21 or 
 - **`EmberLava`** is what an ember dragon breathes onto the ground: a block of its own, not the game's lava, laid only over air. It counts itself down on its own scheduled ticks, so it goes whether she lives, dies or is unloaded. A gob in the air is a few vectors she keeps and particles she sends.
 - **Roosts** are four structures in one set, `FarPlacement` deciding which chunks. It extends vanilla's random spread, so `/locate` works, and thins it by distance. It names the sets to keep clear of by id and skips any that are not there. A roost is small enough to sit in one chunk, so its piece is laid, and its dragon added, once.
 - **Gold** is whatever block is in both `#c:ores_in_ground/end_stone` and `#minecraft:gold_ores`, so no mod is named.
-- **Baby Ender Dragon** asks for eggs through its `baby-ender-dragon` entrypoint; `integration/RaisedDragons` answers. Without that mod nothing ever loads the class.
+- **Baby Ender Dragon** asks for eggs through its `baby-ender-dragon` entrypoint; `integration/RaisedDragons` answers. Without that mod nothing ever loads the class. Its hatchlings wear their mother's horns, ridge and tail end from `entity_models/hatchling/<kind>/<stage>.json`, which `generate_models.py` writes from the same pieces as hers, reading the names of that mod's parts from `../baby-ender-dragon`.
 
 ## The art
 
@@ -53,6 +53,7 @@ The first runs with Baby Ender Dragon and Endermen Nests beside it, when they ar
 - `SheTiresAndLands`: each kind's own fight brings her down onto her roost for as long as it says, and hurting her there gets her up early.
 - `OneEggAKill`: one egg of her kind however she dies, on solid ground even when she dies over the void; none when she is only removed; never in the lava of an ember roost, which stays where it was put; and no other loot table or recipe has one.
 - `RoostsAreFarOut`: none within 2,000 blocks, more further out, clear of cities, dens and warrens, on ground all the way under; one laid has its dragon at home and no egg; gold when there is gold to be had.
+- `HatchlingsTakeAfterHer`: every kind at every stage is drawn with its mother's horns, ridge and tail end, more of them each time. With `-Ppictures` it leaves a row of each kind in the run folder.
 - `EggsHatchTheirOwnKind`: each egg hatches and stays its own kind through every stage, with a save and load at each; the vanilla egg still ends in an ender dragon.
 - `TheyAreThereAfterAReload`: a world closed and opened again still has them.
 
