@@ -40,8 +40,9 @@ public final class RoostStructure extends Structure {
 	protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
 		// A smaller roost has more places in its chunk to lie, which the narrow ground pale dragons keep to needs.
 		int room = 7 - Roosts.radius(kind);
-		for (int dx = -room; dx <= room; dx += room) {
-			for (int dz = -room; dz <= room; dz += room) {
+		int step = Math.max(1, room);
+		for (int dx = -room; dx <= room; dx += step) {
+			for (int dz = -room; dz <= room; dz += step) {
 				BlockPos at = level(context, context.chunkPos().getMiddleBlockX() + dx, context.chunkPos().getMiddleBlockZ() + dz);
 				if (at == null) continue;
 				long seed = context.random().nextLong();

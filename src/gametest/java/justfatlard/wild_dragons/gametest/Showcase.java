@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The pictures for the readme and docs, in the far End: each on the roost the generator gave her, the
- * gilded one in flight, and the three in the sky side by side.
+ * gilded one in flight, the ember one with her jaw open, and the four in the sky side by side.
  */
 public final class Showcase implements FabricClientGameTest {
 	@Override
@@ -67,9 +67,19 @@ public final class Showcase implements FabricClientGameTest {
 			server.runOnServer(s -> {
 				ServerLevel end = s.getLevel(Level.END);
 				near(end, home, 80).forEach(Entity::discard);
-				for (DragonKind kind : DragonKind.values()) stood(end, kind, sky.add(new double[] {-7, 1, 7}[kind.ordinal()], 0, 0), "moving", 60F);
+				stood(end, DragonKind.EMBER, sky, "breath", 50F);
 			});
-			look(server, sky.add(0, -4, 17), sky.add(0, 0.5, 0));
+			look(server, sky.add(-4, -3, 11), sky.add(0, 0.8, 0));
+			Pictures.settle(context, connection);
+			context.waitTicks(4);
+			Pictures.shoot(context, connection, "ember-dragon-breathing");
+
+			server.runOnServer(s -> {
+				ServerLevel end = s.getLevel(Level.END);
+				near(end, home, 80).forEach(Entity::discard);
+				for (DragonKind kind : DragonKind.values()) stood(end, kind, sky.add(new double[] {-14, -2, 6.5, 12.5}[kind.ordinal()], 0, 0), "moving", 60F);
+			});
+			look(server, sky.add(0, -5, 23), sky.add(0, 0.5, 0));
 			Pictures.settle(context, connection);
 			Pictures.shoot(context, connection, "wild-dragons");
 		}

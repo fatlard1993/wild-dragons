@@ -84,6 +84,7 @@ final class Kit {
 		player.setDeltaMovement(Vec3.ZERO);
 		player.removeAllEffects();
 		player.setTicksFrozen(0);
+		player.clearFire();
 		player.setHealth(player.getMaxHealth());
 	}
 

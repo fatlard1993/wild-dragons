@@ -2,6 +2,7 @@ package justfatlard.wild_dragons;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -43,9 +44,9 @@ public final class Footing {
 		return null;
 	}
 
-	/** Solid underfoot, and ground no more than a step or two down on every side. */
+	/** Solid underfoot, not in lava, and ground no more than a step or two down on every side. */
 	public static boolean standable(Level level, BlockPos feet) {
-		if (!level.hasChunkAt(feet) || !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) return false;
+		if (!level.hasChunkAt(feet) || level.getFluidState(feet).is(FluidTags.LAVA) || !level.getBlockState(feet.below()).isFaceSturdy(level, feet.below(), Direction.UP)) return false;
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				if (!grounded(level, feet.offset(dx, 0, dz), LEDGE)) return false;

@@ -24,7 +24,7 @@ public final class EggsHatchTheirOwnKind implements FabricClientGameTest {
 				ServerLevel level = server.overworld();
 				Kit.unharmed(session.player());
 				for (int i = 0; i < eggs.length; i++) {
-					eggs[i] = feet.offset(-9 + i * 6, -1, 7).immutable();
+					eggs[i] = feet.offset(-12 + i * 6, -1, 7).immutable();
 					warm(level, eggs[i], i < kinds.length ? WildDragons.egg(kinds[i]) : Blocks.DRAGON_EGG);
 				}
 			});

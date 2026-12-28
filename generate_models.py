@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the wild dragons' models and animations, one body for each kind.
 
-Every cube is the ender dragon's own, with its own place on the dragon's skin, as the game's
-EnderDragonModel lays them out. The kinds differ in how much of each there is: a gilded dragon is
+Every cube but an ember dragon's horns is the ender dragon's own, with its own place on the dragon's
+skin, as the game's EnderDragonModel lays them out. The kinds differ in how much of each there is: an
+ember dragon is the longest in the wing for her bulk, and horned; a gilded dragon is
 broad, with plates on her shoulders; a chorus dragon is long in the neck and tail; a pale dragon is
 slight, on wings too big for her.
 
@@ -28,6 +29,7 @@ KIND_JAVA = os.path.join(HERE, "src/main/java/justfatlard/wild_dragons/DragonKin
 
 # bulk: units taken off (or put on) each side of the trunk. pace: how fast the wings beat.
 SHAPES = {
+    "ember_dragon": dict(neck=6, tail=11, head=1.15, wing=1.1, bulk=1, plates=False, horns=True, pace=0.75),
     "gilded_dragon": dict(neck=5, tail=9, head=1.2, wing=0.95, bulk=2, plates=True, pace=0.7),
     "chorus_dragon": dict(neck=7, tail=13, head=0.95, wing=1.0, bulk=-1, plates=False, pace=1.0),
     "pale_dragon": dict(neck=4, tail=9, head=1.0, wing=1.3, bulk=-4, plates=False, pace=1.5),
@@ -77,7 +79,14 @@ def chain(count, name, first, rest, rise, last=None):
     return link
 
 
-def head(scale, level):
+# Swept back from the brow, and up; cut from the wing's bone, the one long stretch of it on the skin.
+def horns():
+    return {f"{side}_horn": part((s * 5.5, -7, -2), (0.45, s * 0.3, 0), [cube((120, 88), (-1.5, -1.5, 0), (3, 3, 13))],
+        {f"{side}_horn_tip": part((0, 0, 12.5), (0.35, -s * 0.25, 0), [cube((120, 88), (-1, -1, 0), (2, 2, 9))])})
+        for side, s in (("left", 1), ("right", -1))}
+
+
+def head(scale, level, horned):
     return "head", part((0, 0, -10), (level, 0, 0), [
         cube((176, 44), (-6, -1, -24), (12, 5, 16)),
         cube((112, 30), (-8, -8, -10), (16, 16, 16)),
@@ -85,7 +94,7 @@ def head(scale, level):
         cube((112, 0), (-5, -3, -22), (2, 2, 4), True),
         cube((0, 0), (3, -12, -4), (2, 4, 6), True),
         cube((112, 0), (3, -3, -22), (2, 2, 4), True),
-    ], {"jaw": part((0, 4, -8), (0, 0, 0), [cube((176, 65), (-6, 0, -16), (12, 4, 16))])}, scale)
+    ], {"jaw": part((0, 4, -8), (0, 0, 0), [cube((176, 65), (-6, 0, -16), (12, 4, 16))]), **(horns() if horned else {})}, scale)
 
 
 # A leg is (its top's y on the trunk, [(y, z of each joint on the one above)], sole's y), and a pose of
@@ -157,7 +166,7 @@ def model(kind, st):
     if st["plates"]:
         trunk += [cube((220, 53), (x, -16, z), (2, 6, 12), inflate=(1, 1, 1)) for x in (-12, 10) for z in (-22, -4, 14)]
     children = {}
-    for name, p in (chain(st["neck"], "neck", (0, -2, -34), (0, 0, -10), NECK_RISE, head(st["head"], -NECK_RISE * st["neck"])),
+    for name, p in (chain(st["neck"], "neck", (0, -2, -34), (0, 0, -10), NECK_RISE, head(st["head"], -NECK_RISE * st["neck"], st.get("horns", False))),
                     chain(st["tail"], "tail", (0, -6, 37), (0, 0, 10), -0.02)):
         children[name] = p
     children.update(legs())

@@ -1,16 +1,20 @@
 {
 	"structures": [
 		{
-			"structure": "wild-dragons-justfatlard:gilded_roost",
+			"structure": "wild-dragons-justfatlard:ember_roost",
 			"weight": 1
+		},
+		{
+			"structure": "wild-dragons-justfatlard:gilded_roost",
+			"weight": 2
 		},
 		{
 			"structure": "wild-dragons-justfatlard:chorus_roost",
-			"weight": 1
+			"weight": 2
 		},
 		{
 			"structure": "wild-dragons-justfatlard:pale_roost",
-			"weight": 1
+			"weight": 2
 		}
 	],
 	"placement": {

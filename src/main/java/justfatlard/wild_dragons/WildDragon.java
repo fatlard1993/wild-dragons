@@ -1,11 +1,14 @@
 package justfatlard.wild_dragons;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
 import justfatlard.pandorical.api.PandoricalApi;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceKey;
@@ -20,6 +23,7 @@ import net.minecraft.world.BossEvent.BossBarOverlay;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -42,6 +46,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -58,6 +63,9 @@ import org.jspecify.annotations.Nullable;
  * pathfinding: there is nothing in the sky to find a way round. She collides with the world like any
  * mob; only one that has wedged herself is let through it, for as long as it takes to be out.
  *
+ * <p>What an ember dragon breathes onto the ground is {@link EmberLava}, which goes by itself; a gob of it
+ * still in the air is forgotten with her.
+ *
  * <p>She adds no synced data, so a client without Pandorical can be sent a ghast in her place.
  */
 public class WildDragon extends Mob implements Enemy {
@@ -71,6 +79,15 @@ public class WildDragon extends Mob implements Enemy {
 	public static final int BREATH_TICKS = 30;
 	/** Blocks a chorus breath may move you. */
 	public static final int WARP_REACH = 8;
+	/** Gobs of lava in one spit, the ticks between them, and the ticks each is in the air. */
+	public static final int GOBS = 3;
+	private static final int GOB_EVERY = 10;
+	private static final int GOB_FLIGHT = 24;
+	private static final double GOB_FALL = 0.06;
+	/** How far a gob spreads where it lands. */
+	private static final int SPLASH = 2;
+	/** Rays of her breath followed to the ground each time some is laid. */
+	private static final int DRIPS = 5;
 	/** The share of her health she will lose lying spent before she takes off early. */
 	private static final double SPENT_PATIENCE = 0.35;
 	private static final double BREATH_WIDTH = Math.cos(Math.toRadians(22));
@@ -81,7 +98,7 @@ public class WildDragon extends Mob implements Enemy {
 	private static final int WEDGED_AFTER = 40;
 	private static final int XP = 50;
 
-	public enum Mood { CIRCLING, SWOOPING, BREATHING, LANDING, SPENT, ROOSTING }
+	public enum Mood { CIRCLING, SWOOPING, BREATHING, SPITTING, LANDING, SPENT, ROOSTING }
 
 	private @Nullable BlockPos roost;
 	private Mood mood = Mood.CIRCLING;
@@ -92,6 +109,7 @@ public class WildDragon extends Mob implements Enemy {
 	private Vec3 aim = Vec3.ZERO;
 	private int breathTicks;
 	private final Set<UUID> warped = new HashSet<>();
+	private final List<Gob> gobs = new ArrayList<>();
 	private double woundsWhileSpent;
 	private int biteWait;
 	private int blinkWait;
@@ -178,10 +196,12 @@ public class WildDragon extends Mob implements Enemy {
 		moodTicks++;
 		if (blinkWait > 0) blinkWait--;
 		watch(level);
+		if (!gobs.isEmpty()) gobs.removeIf(gob -> fly(level, gob));
 		switch (mood) {
 			case CIRCLING -> circle(level);
 			case SWOOPING -> swoop(level);
 			case BREATHING -> breathe(level);
+			case SPITTING -> spit(level);
 			case LANDING -> land(level);
 			case SPENT -> lieSpent(level);
 			case ROOSTING -> roostAwhile();
@@ -197,7 +217,7 @@ public class WildDragon extends Mob implements Enemy {
 		if (target != null && !worthFighting(target)) {
 			this.setTarget(null);
 			target = null;
-			if (mood == Mood.SWOOPING || mood == Mood.BREATHING) turnTo(Mood.CIRCLING);
+			if (mood == Mood.SWOOPING || mood == Mood.BREATHING || mood == Mood.SPITTING) turnTo(Mood.CIRCLING);
 		}
 		if (target != null) return;
 		if (this.tickCount % 20 == 0) this.heal(2.0F);
@@ -260,8 +280,9 @@ public class WildDragon extends Mob implements Enemy {
 		else if (this.hasLineOfSight(target)) {
 			boolean breath = kind.breathes() && attacksMade % 2 == (kind == DragonKind.CHORUS ? 0 : 1);
 			if (breath && kind == DragonKind.CHORUS) blink(level);
+			boolean lava = kind == DragonKind.EMBER && attacksMade % 4 == 3;
 			attacksMade++;
-			turnTo(breath ? Mood.BREATHING : Mood.SWOOPING);
+			turnTo(lava ? Mood.SPITTING : breath ? Mood.BREATHING : Mood.SWOOPING);
 			roar(2.0F);
 		} else if (moodTicks > kind.gap * 6) {
 			// Under a roof she cannot see through: she tires of waiting too.
@@ -339,7 +360,11 @@ public class WildDragon extends Mob implements Enemy {
 		aim = turned(aim, to, breathTicks < BREATH_WINDUP ? 6.0 : 1.5);
 		face(this.position().add(aim));
 		Vec3 mouth = mouth();
-		ParticleOptions breath = kind() == DragonKind.PALE ? ParticleTypes.SNOWFLAKE : ParticleTypes.WITCH;
+		ParticleOptions breath = switch (kind()) {
+			case PALE -> ParticleTypes.SNOWFLAKE;
+			case EMBER -> ParticleTypes.FLAME;
+			default -> ParticleTypes.WITCH;
+		};
 		if (breathTicks < BREATH_WINDUP) {
 			level.sendParticles(breath, mouth.x, mouth.y, mouth.z, 2, 0.15, 0.15, 0.15, 0.01);
 			return;
@@ -349,14 +374,16 @@ public class WildDragon extends Mob implements Enemy {
 			return;
 		}
 		if (breathTicks % 2 == 0) {
-			for (double out = 1.5; out <= BREATH_RANGE; out += 2.5) {
+			for (double out = 1.5; out <= BREATH_RANGE; out += kind() == DragonKind.EMBER ? 1.25 : 2.5) {
 				Vec3 at = mouth.add(aim.scale(out));
 				double spread = out * 0.18;
 				level.sendParticles(breath, at.x, at.y, at.z, 5, spread, spread, spread, 0.02);
 			}
 		}
+		if (kind() == DragonKind.EMBER && breathTicks % 3 == 0) drench(level, mouth);
 		if (breathTicks % 10 == 0) {
-			level.playSound(null, this, SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 1.0F, kind().pitch);
+			if (kind() == DragonKind.EMBER) level.playSound(null, this, SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.5F, kind().pitch);
+			else level.playSound(null, this, SoundEvents.ENDER_DRAGON_SHOOT, SoundSource.HOSTILE, 1.0F, kind().pitch);
 			for (LivingEntity caught : level.getEntitiesOfClass(LivingEntity.class, new AABB(mouth, mouth).inflate(BREATH_RANGE), this::mayStrike)) {
 				if (inBreath(level, mouth, caught)) scorch(level, caught);
 			}
@@ -370,10 +397,12 @@ public class WildDragon extends Mob implements Enemy {
 		return level.clip(new ClipContext(mouth, centre, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
 	}
 
-	/** A shield turns the breath as it does a bite: what it stops neither chills nor moves you. */
+	/** A shield turns the breath as it does a bite: what it stops neither chills, burns nor moves you. */
 	private void scorch(ServerLevel level, LivingEntity caught) {
 		DamageSource source = this.damageSources().mobAttack(this);
-		if (kind() == DragonKind.PALE) {
+		if (kind() == DragonKind.EMBER) {
+			if (caught.hurtServer(level, fire(), 2.0F)) caught.igniteForSeconds(4);
+		} else if (kind() == DragonKind.PALE) {
 			if (!caught.hurtServer(level, source, 2.0F)) return;
 			// The game's own Freezing, so leather keeps the frost off.
 			caught.addEffect(new MobEffectInstance(MobEffects.FREEZING, CHILL_TICKS), this);
@@ -382,6 +411,113 @@ public class WildDragon extends Mob implements Enemy {
 			warped.add(caught.getUUID());
 			warp(level, caught);
 		}
+	}
+
+	/** Fire, and hers: a potion against fire is proof against it, and a shield stops it. */
+	private DamageSource fire() {
+		return this.damageSources().source(DamageTypes.FIREBALL, this);
+	}
+
+	private static final class Gob {
+		Vec3 at;
+		Vec3 motion;
+		int age;
+
+		Gob(Vec3 at, Vec3 motion) {
+			this.at = at;
+			this.motion = motion;
+		}
+	}
+
+	/** Hangs with lava running from her jaw, then lobs it, a gob at a time, at where they are standing as each leaves her. */
+	private void spit(ServerLevel level) {
+		LivingEntity target = this.getTarget();
+		if (target == null) {
+			turnTo(Mood.CIRCLING);
+			return;
+		}
+		if (breathTicks++ == 0) roar(1.5F);
+		hang();
+		face(target.position());
+		Vec3 mouth = mouth();
+		level.sendParticles(ParticleTypes.FALLING_LAVA, mouth.x, mouth.y, mouth.z, 3, 0.25, 0.1, 0.25, 0);
+		int since = breathTicks - BREATH_WINDUP;
+		if (since < 0 || since % GOB_EVERY != 0) return;
+		if (since / GOB_EVERY >= GOBS) {
+			turnTo(Mood.CIRCLING);
+			return;
+		}
+		Vec3 to = target.position().subtract(mouth);
+		gobs.add(new Gob(mouth, to.scale(1.0 / GOB_FLIGHT).add(0, GOB_FALL * (GOB_FLIGHT + 1) / 2, 0)));
+		level.playSound(null, this, SoundEvents.GHAST_SHOOT, SoundSource.HOSTILE, 2.0F, 0.6F);
+	}
+
+	/** One tick of a gob in the air; true once it is down, or gone into the void. */
+	private boolean fly(ServerLevel level, Gob gob) {
+		gob.motion = gob.motion.add(0, -GOB_FALL, 0);
+		Vec3 next = gob.at.add(gob.motion);
+		if (gob.age++ > 160 || !level.hasChunkAt(BlockPos.containing(next))) return true;
+		BlockHitResult hit = level.clip(new ClipContext(gob.at, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		boolean struck = hit.getType() != HitResult.Type.MISS;
+		gob.at = struck ? hit.getLocation() : next;
+		level.sendParticles(ParticleTypes.FLAME, gob.at.x, gob.at.y, gob.at.z, 6, 0.2, 0.2, 0.2, 0.01);
+		level.sendParticles(ParticleTypes.LAVA, gob.at.x, gob.at.y, gob.at.z, 2, 0.1, 0.1, 0.1, 0);
+		for (LivingEntity caught : level.getEntitiesOfClass(LivingEntity.class, new AABB(gob.at, gob.at).inflate(0.5), this::mayStrike)) {
+			if (caught.hurtServer(level, fire(), 4.0F)) caught.igniteForSeconds(4);
+			// Down at their feet, if there is ground there.
+			BlockPos under = Footing.under(level, caught.blockPosition().above(), 4);
+			if (under != null) splash(level, new Vec3(caught.getX(), under.getY(), caught.getZ()));
+			return true;
+		}
+		if (!struck) return false;
+		if (hit.getDirection() == Direction.UP) {
+			splash(level, gob.at);
+			return true;
+		}
+		// Off a wall or a roof's underside: it runs down from there.
+		gob.at = gob.at.add(Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i()).scale(0.05));
+		gob.motion = new Vec3(0, Math.min(0, gob.motion.y), 0);
+		return false;
+	}
+
+	/** Deepest in the middle, and ragged at the edge. */
+	private void splash(ServerLevel level, Vec3 at) {
+		BlockPos middle = BlockPos.containing(at.x, at.y + 0.1, at.z);
+		for (int dx = -SPLASH; dx <= SPLASH; dx++) {
+			for (int dz = -SPLASH; dz <= SPLASH; dz++) {
+				double out = Math.sqrt(dx * dx + dz * dz);
+				if (out > SPLASH || out > 1.5 && this.random.nextBoolean()) continue;
+				lavaOnto(level, middle.offset(dx, 0, dz), EmberLava.DEEPEST - (int) Math.round(out));
+			}
+		}
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.5F, 0.6F);
+		level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.1, at.z, 12, 0.6, 0.1, 0.6, 0);
+	}
+
+	/** Her breath onto whatever ground it reaches, somewhere across the width of it. */
+	private void drench(ServerLevel level, Vec3 mouth) {
+		List<AABB> shielded = level.getEntitiesOfClass(LivingEntity.class, new AABB(mouth, mouth).inflate(BREATH_RANGE), one -> shieldedFrom(one, mouth))
+			.stream().map(one -> one.getBoundingBox().inflate(1, 0.5, 1)).toList();
+		for (int i = 0; i < DRIPS; i++) {
+			Vec3 way = aim.offsetRandom(this.random, 0.7F).normalize();
+			BlockHitResult hit = level.clip(new ClipContext(mouth, mouth.add(way.scale(BREATH_RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+			if (hit.getType() == HitResult.Type.MISS) continue;
+			// Nor onto the ground a shield keeps it from: under whoever holds it, and behind them.
+			if (shielded.stream().anyMatch(box -> box.contains(hit.getLocation()) || box.clip(mouth, hit.getLocation()).isPresent())) continue;
+			// Off a wall it runs down to the foot of it.
+			lavaOnto(level, hit.getBlockPos().relative(hit.getDirection()), 1 + this.random.nextInt(EmberLava.DEEPEST));
+		}
+	}
+
+	/** Behind a shield that is up, and turned to her. */
+	private static boolean shieldedFrom(LivingEntity one, Vec3 mouth) {
+		return one.isBlocking() && one.getViewVector(1).dot(mouth.subtract(one.getEyePosition())) > 0;
+	}
+
+	/** On the ground at or a little under here, so it follows a step down and never hangs in the air. */
+	private static void lavaOnto(ServerLevel level, BlockPos at, int layers) {
+		BlockPos ground = Footing.under(level, at.above(), 5);
+		if (ground != null) EmberLava.lay(level, ground, layers);
 	}
 
 	/** A player's own client moves them, and hears of a change to it only if told. */
@@ -582,7 +718,7 @@ public class WildDragon extends Mob implements Enemy {
 		String clip = switch (mood) {
 			case ROOSTING -> "perch";
 			case SPENT -> "spent";
-			case BREATHING -> breathTicks > 0 ? "breath" : "";
+			case BREATHING, SPITTING -> breathTicks > 0 ? "breath" : "";
 			case SWOOPING -> moodTicks <= kind().windup ? "hover" : "";
 			default -> "";
 		};

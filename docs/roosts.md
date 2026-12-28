@@ -10,6 +10,7 @@ At 5,000 blocks out, half the places a roost could go have a chance of one; from
 
 | Country | Roost | Laid in |
 |---|---|---|
+| End midlands and End highlands, half as often as the others | Ember | Smooth basalt and magma, round a pool of lava |
 | End midlands | Gilded | End stone brick and gilded blackstone |
 | End highlands | Chorus | Purpur |
 | End barrens | Pale | Calcite and packed ice |
@@ -23,6 +24,10 @@ End cities, by five chunks. With [Endermen Nests](https://github.com/fatlard1993
 ## Gold
 
 A gilded dragon roosts by gold when there is gold in the End to roost by: with a mod that puts gold ore in end stone, such as Void Veins, a small vein of it breaks the surface at the edge of every gilded roost. Without one, she has the bare island.
+
+## Lava
+
+An ember roost has four blocks of lava let into its floor. With Baby Ender Dragon, an egg warms in it as in any other. Her own egg does not burn, and is never set down in it.
 
 Nothing else at a roost is worth taking, and there is never an egg in it.
 

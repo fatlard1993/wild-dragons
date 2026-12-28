@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Three kinds of dragon roosting in the far End. See {@link DragonKind} for what each is, and
+ * Four kinds of dragon roosting in the far End. See {@link DragonKind} for what each is, and
  * {@link WildDragon} for how they live and fight.
  */
 public class Main implements ModInitializer {

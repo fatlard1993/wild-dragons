@@ -23,6 +23,9 @@ TEXTURES = os.path.join(HERE, "src/main/resources/assets/wild-dragons-justfatlar
 MEMBRANE, SCALES, BONES = (3, 19), (20, 30), (60, 140)
 
 PALETTES = {
+    "ember": dict(membrane=((150, 48, 10), (244, 132, 30)), scales=((132, 14, 14), (222, 44, 28)),
+                  bones=((44, 32, 34), (104, 80, 74)), glow=(255, 206, 60),
+                  egg=((58, 10, 12), (148, 24, 18), (255, 146, 34))),
     "gilded": dict(membrane=((110, 44, 12), (190, 92, 28)), scales=((206, 128, 26), (255, 206, 72)),
                    bones=((196, 146, 60), (255, 244, 176)), glow=(255, 70, 30),
                    egg=((96, 58, 12), (168, 112, 28), (255, 220, 96))),
@@ -55,6 +58,24 @@ SHELL = [
     ".....######.....",
 ]
 # Laid over the shell, a space leaving it: a-d horn dark to light, x-z markings, * eye, o its dim side.
+EMBER_LOOK = [
+    " #dd#      #dd# ",
+    " #dcc#    #ccd# ",
+    "  ##cb#  #bc##  ",
+    "    #a    a#    ",
+    "                ",
+    "       yx       ",
+    "      xyyx      ",
+    "       xx       ",
+    "   #**    **#   ",
+    "    #o*  *o#    ",
+    "                ",
+    "    x      x    ",
+    "   xyx xx xyx   ",
+    "   yzyxyyxyzy   ",
+    "     zyzzyz     ",
+    "                ",
+]
 GILDED_LOOK = [
     " d#          #d ",
     " cd#        #dc ",
@@ -110,6 +131,8 @@ PALE_LOOK = [
     "                ",
 ]
 SPAWN_EGGS = {
+    "ember": dict(over=EMBER_LOOK, edge="#2a0608", eye="#ffe060", dim="#c87810",
+        shell="#54080c #7c0e10 #a81a16 #ce2c1e #e8482c #ff7a4c", horn="#3a2a2c #5e4844 #8c7068 #c4a898", marks="#d8480c #ff9420 #ffe070"),
     "gilded": dict(over=GILDED_LOOK, edge="#3a1a06", eye="#ff3a1e", dim="#a01408",
         shell="#6e3408 #9c540c #c97c14 #eba426 #fbc944 #ffe98c", horn="#5c3a18 #94683a #cfa766 #f6e2ae", marks="#8a4408 #a85c0c #fff0a8"),
     "chorus": dict(over=CHORUS_LOOK, edge="#2a1030", eye="#8effc4", dim="#1f8a68",

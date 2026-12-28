@@ -3,13 +3,14 @@ package justfatlard.wild_dragons;
 import net.minecraft.world.BossEvent.BossBarColor;
 
 /**
- * The three kinds of wild dragon.
+ * The four kinds of wild dragon.
  *
  * <p>Sizes are a share of the ender dragon's, which they are cut down from, and no two kinds' ranges
  * meet. Health and blows sit between the toughest things that wander (an enderman's 40 health and 7
  * damage, a ravager's 100 and 12) and the ender dragon, whose 200 her crystals keep refilling.
  */
 public enum DragonKind {
+	EMBER("ember_dragon", "ember_dragon_egg", 0.80, 0.92, 150, 6, 10, 0.50, 0.85, 18, 18, 55, 4, 160, 0.7F, BossBarColor.RED),
 	GILDED("gilded_dragon", "gilded_dragon_egg", 0.60, 0.75, 120, 8, 12, 0.45, 0.80, 20, 16, 60, 3, 160, 0.8F, BossBarColor.YELLOW),
 	CHORUS("chorus_dragon", "chorus_dragon_egg", 0.42, 0.52, 90, 4, 7, 0.55, 0.90, 14, 13, 45, 4, 140, 1.1F, BossBarColor.PURPLE),
 	PALE("pale_dragon", "pale_dragon_egg", 0.25, 0.35, 70, 0, 5, 0.75, 1.15, 10, 11, 30, 5, 120, 1.5F, BossBarColor.WHITE);

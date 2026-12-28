@@ -23,6 +23,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.RandomSource;
+import justfatlard.wild_dragons.worldgen.Roosts;
 
 import static justfatlard.wild_dragons.gametest.Kit.check;
 
@@ -60,6 +62,29 @@ public final class OneEggAKill implements FabricClientGameTest {
 				List<ItemEntity> eggs = eggs(server.overworld(), feet);
 				boolean carried = session.player().getInventory().contains(stack -> stack.is(WildDragons.egg(DragonKind.GILDED).asItem()));
 				check(carried || eggs.size() == 1 && eggs.getFirst().onGround(), "three seconds on, the egg is " + eggs);
+			});
+			// An ember dragon's roost has lava in it, and her egg is never set down in that.
+			session.onServer(server -> {
+				ServerLevel level = server.overworld();
+				eggs(level, feet).forEach(ItemEntity::discard);
+				Roosts.lay(level, DragonKind.EMBER, feet.below(), RandomSource.create(1), List.of());
+				List<BlockPos> lava = BlockPos.betweenClosedStream(feet.offset(-7, -1, -7), feet.offset(7, -1, 7))
+					.filter(at -> level.getBlockState(at).is(Blocks.LAVA)).map(BlockPos::immutable).toList();
+				check(lava.size() == 4, "an ember roost has " + lava.size() + " blocks of lava");
+				for (BlockPos at : lava) {
+					WildDragon dragon = Kit.spawn(level, DragonKind.EMBER, feet, Vec3.atBottomCenterOf(at).add(0, 6, 0));
+					dragon.hurtServer(level, level.damageSources().generic(), 10_000);
+					List<ItemEntity> eggs = eggs(level, feet);
+					check(eggs.size() == 1 && level.getFluidState(eggs.getFirst().blockPosition()).isEmpty(), "an ember dragon killed over her lava left " + eggs);
+					eggs.getFirst().discard();
+					dragon.discard();
+				}
+			});
+			session.waitTicks(60);
+			session.onServer(server -> {
+				long lava = BlockPos.betweenClosedStream(feet.offset(-9, -6, -9), feet.offset(9, 3, 9))
+					.filter(at -> server.overworld().getBlockState(at).is(Blocks.LAVA)).count();
+				check(lava == 4, "the lava in an ember roost has run to " + lava + " blocks");
 			});
 		});
 		Kit.passed("OneEggAKill");

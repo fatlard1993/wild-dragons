@@ -1,4 +1,9 @@
 {
+	"entity.wild-dragons-justfatlard.ember_dragon": "Ember Dragon",
+	"block.wild-dragons-justfatlard.ember_dragon_egg": "Ember Dragon Egg",
+	"item.wild-dragons-justfatlard.ember_dragon_spawn_egg": "Ember Dragon Spawn Egg",
+	"block.wild-dragons-justfatlard.ember_lava": "Ember Lava",
+	"structure.wild-dragons-justfatlard.ember_roost": "Ember Roost",
 	"entity.wild-dragons-justfatlard.gilded_dragon": "Gilded Dragon",
 	"block.wild-dragons-justfatlard.gilded_dragon_egg": "Gilded Dragon Egg",
 	"item.wild-dragons-justfatlard.gilded_dragon_spawn_egg": "Gilded Dragon Spawn Egg",

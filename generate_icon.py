@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate Wild Dragons' mod menu icon: the three eggs in a row against the End's sky, the gilded one
-in front.
+"""Generate Wild Dragons' mod menu icon: the four eggs in a row against the End's sky, the ember and
+gilded ones in front.
 
 Each egg is the vanilla dragon egg's model seen from the front, its stepped boxes cut from the mod's own
 textures (generate_textures.py), at a whole-number scale and never smoothed, so re-running produces
@@ -47,9 +47,10 @@ def main():
     for y in range(104, SIZE):
         for x in range(SIZE):
             icon.putpixel((x, y), (STONE_LIGHT if y < 112 or (x // 8 * 5 + y // 8 * 3) % 7 == 0 else STONE) + (255,))
-    icon.alpha_composite(egg("chorus", 4), (0, 40))
-    icon.alpha_composite(egg("pale", 4), (64, 40))
-    icon.alpha_composite(egg("gilded", 5), (24, 34))
+    icon.alpha_composite(egg("chorus", 4), (0, 38))
+    icon.alpha_composite(egg("pale", 4), (64, 38))
+    icon.alpha_composite(egg("gilded", 4), (43, 46))
+    icon.alpha_composite(egg("ember", 4), (21, 46))
     icon.save(os.path.join(ASSETS, "icon.png"), optimize=True)
     print("wrote icon.png")
 

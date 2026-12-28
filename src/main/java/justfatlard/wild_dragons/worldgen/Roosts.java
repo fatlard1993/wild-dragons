@@ -25,7 +25,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
  * A dragon's roost: a round of ground trodden flat, laid in her kind's stone, with a broken rim. No
- * egg and nothing to take, but for a gilded dragon's gold where something puts gold in the End.
+ * egg and nothing to take, but for a gilded dragon's gold where something puts gold in the End, and an ember
+ * dragon's small pool of lava.
  *
  * <p>Where roosts go is data, under {@code data/wild-dragons-justfatlard/worldgen/}.
  */
@@ -61,6 +62,7 @@ public final class Roosts {
 	/** Blocks from the middle to the rim: room for the largest of the kind to lie down in. */
 	static int radius(DragonKind kind) {
 		return switch (kind) {
+			case EMBER -> 7;
 			case GILDED -> 6;
 			case CHORUS -> 5;
 			case PALE -> 4;
@@ -79,6 +81,7 @@ public final class Roosts {
 	private static BlockState stone(DragonKind kind, RandomSource random) {
 		boolean odd = random.nextInt(4) == 0;
 		return (switch (kind) {
+			case EMBER -> odd ? Blocks.MAGMA_BLOCK : Blocks.SMOOTH_BASALT;
 			case GILDED -> odd ? Blocks.GILDED_BLACKSTONE : Blocks.END_STONE_BRICKS;
 			// Not end stone, or chorus would take root in it.
 			case CHORUS -> odd ? Blocks.PURPUR_PILLAR : Blocks.PURPUR_BLOCK;
@@ -106,8 +109,9 @@ public final class Roosts {
 				if (out > radius - 0.8 && random.nextInt(5) < 3) level.setBlock(at.above(), stone(kind, random), 2);
 			}
 		}
-		if (kind != DragonKind.GILDED || gold.isEmpty()) return;
 		double turn = random.nextDouble() * Math.PI * 2;
+		if (kind == DragonKind.EMBER) pool(level, floor, turn);
+		if (kind != DragonKind.GILDED || gold.isEmpty()) return;
 		BlockPos at = floor.offset((int) Math.round(Math.cos(turn) * (radius - 1)), 0, (int) Math.round(Math.sin(turn) * (radius - 1)));
 		Block ore = gold.get(random.nextInt(gold.size()));
 		BlockPos vein = at;
@@ -119,6 +123,18 @@ public final class Roosts {
 			vein = inside && !level.getBlockState(next).isAir() ? next : at;
 			if (vein == at) at = at.below();
 			if (at.getY() < floor.getY() - 3) break;
+		}
+	}
+
+	/** Four blocks of lava let into the floor, off to one side of her: floor all round it and stone under, so it runs nowhere. */
+	private static void pool(WorldGenLevel level, BlockPos floor, double turn) {
+		int x = (int) Math.round(Math.cos(turn) * 4), z = (int) Math.round(Math.sin(turn) * 4);
+		for (int dx : new int[] {x, x + (x < 0 ? -1 : 1)}) {
+			for (int dz : new int[] {z, z + (z < 0 ? -1 : 1)}) {
+				BlockPos at = floor.offset(dx, 0, dz);
+				level.setBlock(at.below(), Blocks.BLACKSTONE.defaultBlockState(), 2);
+				level.setBlock(at, Blocks.LAVA.defaultBlockState(), 2);
+			}
 		}
 	}
 }

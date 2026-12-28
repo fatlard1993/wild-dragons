@@ -2,7 +2,7 @@
 
 <a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/wild-dragons"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
-Three wild dragons roost in the far End: gilded, chorus and pale. Each has her own country, her own way of fighting, and an egg you can only get by killing her.
+Four wild dragons roost in the far End: ember, gilded, chorus and pale. Each has her own country, her own way of fighting, and an egg you can only get by killing her.
 
 ![A gilded dragon sitting up on her roost, a round of pale brick and black stone at the edge of an End island, her wings folded behind her](screenshots/gilded-roost.jpg)
 
@@ -10,25 +10,26 @@ Once you have an elytra and a few shulker boxes, the End is a very large place w
 
 ## The dragons
 
-- **Gilded Dragon**, over the bare ground of the End's midlands. The largest, slow and armoured. She comes down on you with all her weight and throws you with it.
+- **Ember Dragon**, red, horned and the largest of them, over midlands and highlands alike, and rarer than the others. She breathes fire that sets you alight, and whatever ground it plays over is left under a thin sheet of lava, one to three layers deep, that sinks away in a few seconds. She spits gobs of it too. A potion of Fire Resistance is proof against all of it, but not against her jaws.
+- **Gilded Dragon**, over the bare ground of the End's midlands. Slow, armoured, and the hardest hitter. She comes down on you with all her weight and throws you with it.
 - **Chorus Dragon**, over the chorus groves of the highlands. She blinks from place to place when you hit her in the air, and her breath sends you a short way off, always onto solid ground.
 - **Pale Dragon**, over the barrens at the islands' edges. The smallest and fastest. Her breath is cold: it freezes and slows you, and leather keeps the frost off.
 
-No two are quite the same size, but the smallest gilded dragon is larger than the largest chorus dragon, and the smallest of those larger than any pale one.
+No two are quite the same size, but the smallest ember dragon is larger than the largest gilded one, and so on down through chorus to pale.
 
-![The three in flight from a long way off against the End's dark sky, largest first: gold, purple with pale wings, and small and ice blue](screenshots/wild-dragons.jpg)
+![The four in flight from a long way off against the End's dark sky, largest first: red with orange wings, gold, purple with pale wings, and small and ice blue](screenshots/wild-dragons.jpg)
 
 ## Finding one
 
 - **None roost within 2,000 blocks** of the middle of the End. From there they are more and more common, out to 8,000.
-- **A roost is a round of laid stone with a broken rim**: end stone brick for a gilded dragon, purpur for a chorus dragon, calcite and ice for a pale one. They keep clear of End cities.
+- **A roost is a round of laid stone with a broken rim**: basalt and magma round a small pool of lava for an ember dragon, end stone brick for a gilded one, purpur for a chorus one, calcite and ice for a pale one. They keep clear of End cities.
 
 ## Fighting one
 
 - **Come within 32 blocks of her roost**, where she can see you, and she fights. Get 64 blocks from it and she lets you go, and heals.
 - **She tires.** After a few attacks she comes down onto her roost and lies there getting her breath back. That is the time to hit her without wings of your own. Hurt her badly enough there and she is up again early.
-- **She growls before every attack**, and a shield stops all of them.
-- She breaks no blocks.
+- **She growls before every attack**, and a shield stops all of them. It is no help against lava already burning on the ground: step out of that.
+- She breaks no blocks and starts no fires, the ember dragon included: her lava is gone in seconds, sets nothing alight, does not run, and leaves anything lying in it alone.
 
 ## Her egg
 
@@ -45,7 +46,7 @@ With [Baby Ender Dragon](https://github.com/fatlard1993/baby-ender-dragon) the e
 
 ### Summoning and finding
 
-`/summon wild-dragons-justfatlard:gilded_dragon` (or `chorus_dragon`, `pale_dragon`) brings one to roost on the ground beneath. `/locate structure wild-dragons-justfatlard:gilded_roost` (or `chorus_roost`, `pale_roost`) finds one in the End.
+`/summon wild-dragons-justfatlard:gilded_dragon` (or `ember_dragon`, `chorus_dragon`, `pale_dragon`) brings one to roost on the ground beneath. `/locate structure wild-dragons-justfatlard:gilded_roost` (or `ember_roost`, `chorus_roost`, `pale_roost`) finds one in the End.
 
 Roosts are laid as the land is made, so they are only in parts of the End nobody has been to yet.
 
