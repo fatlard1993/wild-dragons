@@ -15,6 +15,8 @@ At 5,000 blocks out, half the places a roost could go have a chance of one; from
 | End highlands | Chorus | Purpur |
 | End barrens | Pale | Calcite and packed ice |
 
+![A gilded dragon on her roost, a round of pale brick and black stone on a bare island](../screenshots/gilded-roost.jpg)
+
 ![A small pale dragon on a roost of grey stone and blue ice at the very edge of an island](../screenshots/pale-roost.jpg)
 
 ## What they keep clear of

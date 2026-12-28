@@ -4,7 +4,7 @@
 A skin is the ender dragon's, recoloured. Its pixels fall into three greys that never meet - the wing
 membrane, the scales and the bones - and the eyes and mouth, the only colour on it. Each group gets a
 ramp of its own, stretched across that group's own range, so the scales vanilla paints two shades apart
-still show once they are gold.
+still show once they are gold. What is each kind's alone is painted in a corner the ender dragon leaves empty.
 
 Usage: python3 generate_textures.py [path/to/minecraft-client.jar]
 """
@@ -182,6 +182,40 @@ def skin(dragon, palette):
     return out
 
 
+# A corner of the skin the ender dragon leaves empty: what each kind's own horns, ridge and tail end are cut
+# from (TRIM and BUD in generate_models.py).
+TRIM, BUD = (64, 200, 64, 32), (128, 200, 64, 32)
+FLAME = ((255, 226, 104), (255, 172, 40), (242, 104, 24), (196, 44, 18), (140, 16, 14))
+
+
+def tiled(out, box, tile, ends=None):
+    """A block's own texture over the box, in its own colours or in a ramp of ours."""
+    left, top, width, height = box
+    greys = [sum(tile.getpixel((x, y))[:3]) for x in range(16) for y in range(16)]
+    low, high = min(greys), max(greys)
+    for y in range(height):
+        for x in range(width):
+            pixel = tile.getpixel((x % 16, y % 16))[:3]
+            out.putpixel((left + x, top + y), (ramp(ends, (sum(pixel) - low) / (high - low)) if ends else pixel) + (255,))
+
+
+def trim(out, kind, jar):
+    if kind == "ember":
+        # Burning at the edge that stands free and red at the root, in tongues of uneven length.
+        left, top, width, height = TRIM
+        for x in range(width):
+            tongue = (0, 2, 1, 3, 1, 0, 2)[x % 7]
+            for y in range(height):
+                out.putpixel((left + x, top + y), FLAME[min(4, max(0, (y - 1 - tongue) // 3))] + (255,))
+    elif kind == "gilded":
+        tiled(out, TRIM, vanilla(jar, "block/gold_block.png"), ((168, 92, 20), (255, 232, 120)))
+    elif kind == "chorus":
+        tiled(out, TRIM, vanilla(jar, "block/chorus_plant.png"), ((112, 74, 130), (224, 184, 226)))
+        tiled(out, BUD, vanilla(jar, "block/chorus_flower.png"))
+    else:
+        tiled(out, TRIM, vanilla(jar, "block/packed_ice.png"), ((84, 164, 232), (206, 238, 255)))
+
+
 def egg(shell, palette):
     shades = sorted({shell.getpixel((x, y))[:3] for x in range(16) for y in range(16)}, key=lambda c: (max(c) - min(c) > 20, sum(c)))
     assert len(shades) == 3, shades
@@ -218,7 +252,9 @@ def main():
     for folder in ("entity", "block", "item"):
         os.makedirs(os.path.join(TEXTURES, folder), exist_ok=True)
     for kind, palette in PALETTES.items():
-        skin(dragon, palette).save(os.path.join(TEXTURES, "entity", f"{kind}_dragon.png"), optimize=True)
+        painted = skin(dragon, palette)
+        trim(painted, kind, jar)
+        painted.save(os.path.join(TEXTURES, "entity", f"{kind}_dragon.png"), optimize=True)
         egg(shell, palette).save(os.path.join(TEXTURES, "block", f"{kind}_dragon_egg.png"), optimize=True)
         spawn_egg(SPAWN_EGGS[kind]).save(os.path.join(TEXTURES, "item", f"{kind}_dragon_spawn_egg.png"), optimize=True)
         print("painted", kind)

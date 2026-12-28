@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Generate the wild dragons' models and animations, one body for each kind.
 
-Every cube but an ember dragon's horns is the ender dragon's own, with its own place on the dragon's
-skin, as the game's EnderDragonModel lays them out. The kinds differ in how much of each there is: an
-ember dragon is the longest in the wing for her bulk, and horned; a gilded dragon is
-broad, with plates on her shoulders; a chorus dragon is long in the neck and tail; a pale dragon is
-slight, on wings too big for her.
+Her trunk, limbs, wings, skull and links are the ender dragon's own, with their own places on the dragon's
+skin, as the game's EnderDragonModel lays them out. The kinds differ in how much of each there is, and in the
+horns, the ridge and the tail's end, which are each kind's alone: an ember dragon is finned like flame; a
+gilded dragon is broad and plated, with a bull's horns and a mace for a tail; a chorus dragon is long in
+the neck and tail, her spine grown with chorus stalks and a flower on each horn; a pale dragon is slight, on wings too big for her, and hung with icicles.
 
 The rest pose is a glide, legs trailing. The moving clip beats the wings and is all a dragon needs in
 the air. The others are played by the server, which knows what she is doing: hover and breath hang her
@@ -29,7 +29,7 @@ KIND_JAVA = os.path.join(HERE, "src/main/java/justfatlard/wild_dragons/DragonKin
 
 # bulk: units taken off (or put on) each side of the trunk. pace: how fast the wings beat.
 SHAPES = {
-    "ember_dragon": dict(neck=6, tail=11, head=1.15, wing=1.1, bulk=1, plates=False, horns=True, pace=0.75),
+    "ember_dragon": dict(neck=6, tail=11, head=1.15, wing=1.1, bulk=1, plates=False, pace=0.75),
     "gilded_dragon": dict(neck=5, tail=9, head=1.2, wing=0.95, bulk=2, plates=True, pace=0.7),
     "chorus_dragon": dict(neck=7, tail=13, head=0.95, wing=1.0, bulk=-1, plates=False, pace=1.0),
     "pale_dragon": dict(neck=4, tail=9, head=1.0, wing=1.3, bulk=-4, plates=False, pace=1.5),
@@ -69,32 +69,81 @@ def part(pivot=(0, 0, 0), rotation=(0, 0, 0), cubes=(), children=None, scale=Non
     return p
 
 
-def chain(count, name, first, rest, rise, last=None):
+# What tells a kind by her outline: her horns, the ridge down her back and the end of her tail. Bone is
+# cut from the wing's, the one long stretch of it on the skin; trim and bud are painted for her alone,
+# in a corner of the skin the ender dragon leaves empty (generate_textures.py).
+BONE, TRIM, BUD = (120, 88), (64, 200), (128, 200)
+
+
+def ridge(kind, i):
+    """What stands on one link of the neck or tail, its foot at -5."""
+    if kind == "ember_dragon":
+        return [cube(TRIM, (-1, -11, -3), (2, 6, 7)), cube(TRIM, (-1, -15, 1), (2, 4, 4))]
+    if kind == "gilded_dragon":
+        return [cube(TRIM, (-5, -8, -4), (10, 3, 8)), cube(TRIM, (-2, -10, -3), (4, 2, 7))]
+    if kind == "chorus_dragon":
+        # A stalk that turns out and up, as the plant does, to one side and then the other.
+        side = 1 if i % 4 == 0 else -1
+        return [cube((48, 0), (-1, -8, -3), (2, 3, 6))] if i % 2 else [cube(TRIM, (-1, -11, -1), (2, 6, 2)),
+            cube(TRIM, (min(side, side * 4), -9, -1), (3, 2, 2)), cube(TRIM, (min(side * 2, side * 4), -12, -1), (2, 3, 2))]
+    return [cube(TRIM, (-0.5, -15, -1), (1, 10, 3)), cube(TRIM, (-4, -10, 0), (1, 5, 2)), cube(TRIM, (3, -10, 0), (1, 5, 2))]
+
+
+def pair(name, x, y, z, turn, cubes, children=lambda s: None):
+    """The same on either side of her head; cubes and turn are the left's, the right's their mirror."""
+    out = {}
+    for side, s in (("left", 1), ("right", -1)):
+        flipped = [dict(c, origin=[c["origin"][0] if s > 0 else -c["origin"][0] - c["size"][0], *c["origin"][1:]]) for c in cubes]
+        out[f"{side}_{name}"] = part((s * x, y, z), (turn[0], s * turn[1], s * turn[2]), flipped, children(s))
+    return out
+
+
+def crown(kind):
+    if kind == "ember_dragon":
+        return pair("horn", 5.5, -7, -2, (0.45, 0.3, 0), [cube(BONE, (-1.5, -1.5, 0), (3, 3, 13))], lambda s: {
+            "horn_tip": part((0, 0, 12.5), (0.45, -s * 0.25, 0), [cube(BONE, (-1, -1, 0), (2, 2, 10))])}) | \
+            pair("frill", 8, 1, 2, (0, 0.55, 0), [cube(TRIM, (-0.5, -5, 0), (1, 9, 7)), cube(TRIM, (-0.5, -3, 7), (1, 5, 4))])
+    if kind == "gilded_dragon":
+        return pair("horn", 7, -5, -3, (0, -0.2, -0.15), [cube(BONE, (0, -2.5, -2.5), (9, 5, 5))], lambda s: {
+            "horn_tip": part((s * 8, 1, 0), (-0.35, 0, -s * 0.15), [cube(BONE, (-1.5, -12, -1.5), (3, 12, 3))])}) | \
+            {"brow": part((0, -8, -8), (0.15, 0, 0), [cube(TRIM, (-7, -3, -3), (14, 3, 9))])}
+    if kind == "chorus_dragon":
+        return pair("horn", 4.5, -7, -3, (-0.15, 0, 0.35), [cube(BONE, (-1, -8, -1), (2, 8, 2)), cube(BUD, (-2, -11, -2), (4, 4, 4))])
+    return pair("horn", 5, -7, 0, (0.95, 0.22, 0), [cube(BONE, (-1, -1, 0), (2, 2, 13)), cube(TRIM, (-0.5, -0.5, 13), (1, 1, 8))]) | \
+        {"crest": part((0, -8, -5), (-0.35, 0, 0), [cube(TRIM, (-1, -9, -1), (2, 9, 3)), cube(TRIM, (-1, -6, 2), (2, 6, 3))])}
+
+
+def tail_end(kind):
+    """What she carries past the last link."""
+    if kind == "ember_dragon":
+        return part((0, 0, 4), cubes=[cube(TRIM, (-1, -8, 0), (2, 16, 7)), cube(TRIM, (-1, -5, 7), (2, 10, 6)), cube(TRIM, (-1, -2, 13), (2, 4, 6))])
+    if kind == "gilded_dragon":
+        return part((0, 0, 4), cubes=[cube(TRIM, (-7, -6, 0), (14, 12, 14)), cube(BONE, (-11, -2, 5), (22, 4, 4)), cube(BONE, (-2, -10, 5), (4, 20, 4))])
+    if kind == "chorus_dragon":
+        # Forked, one arm turning up and the other down.
+        return part((0, 0, 4), cubes=[cube(TRIM, (-1.5, -1.5, 0), (3, 3, 8)), cube(TRIM, (-6, -1.5, 5), (12, 3, 3)),
+            cube(TRIM, (3, -7.5, 5), (3, 6, 3)), cube(TRIM, (-6, 1.5, 5), (3, 5, 3)), cube(TRIM, (-1, -1, 8), (2, 2, 6))])
+    return part((0, 0, 4), children={f"shard{i}": part((0, 0, 0), (0, turn, 0), [cube(TRIM, (-1.5, -0.5, 0), (3, 1, long))])
+        for i, (turn, long) in enumerate(((-0.75, 11), (-0.36, 15), (0, 18), (0.36, 15), (0.75, 11)))})
+
+
+def chain(kind, count, name, first, rest, rise, last=None):
     link = last
     for i in reversed(range(count)):
         link = f"{name}{i}", part(first if i == 0 else rest, (rise, 0, 0), [
             cube((192, 104), (-5, -5, -5), (10, 10, 10)),
-            cube((48, 0), (-1, -9, -3), (2, 4, 6)),
+            *ridge(kind, i),
         ], {link[0]: link[1]} if link else None)
     return link
 
 
-# Swept back from the brow, and up; cut from the wing's bone, the one long stretch of it on the skin.
-def horns():
-    return {f"{side}_horn": part((s * 5.5, -7, -2), (0.45, s * 0.3, 0), [cube((120, 88), (-1.5, -1.5, 0), (3, 3, 13))],
-        {f"{side}_horn_tip": part((0, 0, 12.5), (0.35, -s * 0.25, 0), [cube((120, 88), (-1, -1, 0), (2, 2, 9))])})
-        for side, s in (("left", 1), ("right", -1))}
-
-
-def head(scale, level, horned):
+def head(kind, scale, level):
     return "head", part((0, 0, -10), (level, 0, 0), [
         cube((176, 44), (-6, -1, -24), (12, 5, 16)),
         cube((112, 30), (-8, -8, -10), (16, 16, 16)),
-        cube((0, 0), (-5, -12, -4), (2, 4, 6), True),
         cube((112, 0), (-5, -3, -22), (2, 2, 4), True),
-        cube((0, 0), (3, -12, -4), (2, 4, 6), True),
         cube((112, 0), (3, -3, -22), (2, 2, 4), True),
-    ], {"jaw": part((0, 4, -8), (0, 0, 0), [cube((176, 65), (-6, 0, -16), (12, 4, 16))]), **(horns() if horned else {})}, scale)
+    ], {"jaw": part((0, 4, -8), (0, 0, 0), [cube((176, 65), (-6, 0, -16), (12, 4, 16))]), **crown(kind)}, scale)
 
 
 # A leg is (its top's y on the trunk, [(y, z of each joint on the one above)], sole's y), and a pose of
@@ -162,12 +211,12 @@ def wings(size):
 def model(kind, st):
     b = st["bulk"]
     trunk = [cube((0, 0), (-12, -12, -32), (24, 24, 64), inflate=(b, b / 2, 0))]
-    trunk += [cube((220, 53), (-1, -18 - b / 2, z), (2, 6, 12)) for z in (-26, -6, 14)]
     if st["plates"]:
         trunk += [cube((220, 53), (x, -16, z), (2, 6, 12), inflate=(1, 1, 1)) for x in (-12, 10) for z in (-22, -4, 14)]
-    children = {}
-    for name, p in (chain(st["neck"], "neck", (0, -2, -34), (0, 0, -10), NECK_RISE, head(st["head"], -NECK_RISE * st["neck"], st.get("horns", False))),
-                    chain(st["tail"], "tail", (0, -6, 37), (0, 0, 10), -0.02)):
+    # The ridge stands half as tall again along her back, on the trunk's own top.
+    children = {f"back{i}": part((0, -12 - b / 2 + 7.5, z), cubes=ridge(kind, 2 * i), scale=1.5) for i, z in enumerate((-22, -8, 6, 20))}
+    for name, p in (chain(kind, st["neck"], "neck", (0, -2, -34), (0, 0, -10), NECK_RISE, head(kind, st["head"], -NECK_RISE * st["neck"])),
+                    chain(kind, st["tail"], "tail", (0, -6, 37), (0, 0, 10), -0.02, ("tail_end", tail_end(kind)))):
         children[name] = p
     children.update(legs())
     children.update(wings(st["wing"]))

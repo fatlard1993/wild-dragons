@@ -33,7 +33,7 @@ python3 generate_textures.py
 python3 generate_icon.py
 ```
 
-`generate_models.py` writes the four bodies and their animations: the rest pose is a glide, `moving` beats the wings, and the server plays `hover`, `breath`, `perch` and `spent` over it. A kind's middle size is read out of `DragonKind.java`. `generate_textures.py` recolours the vanilla ender dragon's skin, egg and spawn egg out of the cached Minecraft jar, so run one build first. The last two need Pillow. All three can be run again with the same result.
+`generate_models.py` writes the four bodies and their animations: the rest pose is a glide, `moving` beats the wings, and the server plays `hover`, `breath`, `perch` and `spent` over it. A kind's middle size is read out of `DragonKind.java`. What is each kind's alone, her horns, ridge and tail end, is in `crown`, `ridge` and `tail_end`, cut from the wing bone and from two patches of the skin the ender dragon leaves empty, which `generate_textures.py` paints. `generate_textures.py` recolours the vanilla ender dragon's skin, egg and spawn egg out of the cached Minecraft jar, so run one build first. The last two need Pillow. All three can be run again with the same result.
 
 `Showcase` takes the readme's pictures into `screenshots/` with `-Ppictures` (run `mc-shots` over them before they are committed).
 

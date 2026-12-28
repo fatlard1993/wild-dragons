@@ -1,6 +1,8 @@
 package justfatlard.wild_dragons.gametest;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import justfatlard.pandorical.api.PandoricalApi;
 import justfatlard.pandorical.gametest.Pictures;
@@ -23,9 +25,12 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The pictures for the readme and docs, in the far End: each on the roost the generator gave her, the
- * gilded one in flight, the ember one with her jaw open, and the four in the sky side by side.
+ * gilded one in flight, the ember one with her jaw open, the four in the sky side by side,
+ * and each of them from above.
  */
 public final class Showcase implements FabricClientGameTest {
+	private static final Set<ChunkPos> TAKEN = new HashSet<>();
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (!Pictures.wanted()) return;
@@ -82,6 +87,19 @@ public final class Showcase implements FabricClientGameTest {
 			look(server, sky.add(0, -5, 23), sky.add(0, 0.5, 0));
 			Pictures.settle(context, connection);
 			Pictures.shoot(context, connection, "wild-dragons");
+
+			for (DragonKind kind : DragonKind.values()) {
+				server.runOnServer(s -> {
+					ServerLevel end = s.getLevel(Level.END);
+					near(end, home, 80).forEach(Entity::discard);
+					stood(end, kind, sky, "moving", 50F);
+				});
+				// From above and ahead, where her horns, ridge and tail all show.
+				look(server, sky.add(-kind.width() * 0.3, kind.width() * 1.1, kind.width() * 1.9), sky.add(0, 0.4, 0));
+				Pictures.settle(context, connection);
+				context.waitTicks(4);
+				Pictures.shoot(context, connection, kind.id.replace('_', '-') + "-from-above");
+			}
 		}
 	}
 
@@ -89,10 +107,12 @@ public final class Showcase implements FabricClientGameTest {
 	private static Vec3 goTo(TestServerContext server, TestServerConnection connection, DragonKind kind) {
 		return server.computeOnServer(s -> {
 			ServerLevel end = s.getLevel(Level.END);
-			EndSites.Site site = kind == DragonKind.CHORUS ? EndSites.first(end, kind, 2500) : EndSites.best(end, kind, 2500, 40, chunk -> highlandsBehind(end, chunk));
+			EndSites.Site site = kind == DragonKind.CHORUS ? EndSites.first(end, kind, 2500) : EndSites.best(end, kind, 2500, 40, chunk -> highlandsBehind(end, chunk) + (TAKEN.stream().anyMatch(taken -> taken.getChessboardDistance(chunk) < 4) ? 1000 : 0));
+			// Ember and gilded like the same ground, and what is best for one is best for both.
+			TAKEN.add(site.chunk());
 			EndSites.place(end, site);
 			BlockPos at = site.piece().floor().above();
-			connection.getServerPlayer().teleportTo(end, at.getX(), at.getY() + 12, at.getZ() + 20, java.util.Set.of(), 180F, 20F, true);
+			connection.getServerPlayer().teleportTo(end, at.getX(), at.getY() + 12, at.getZ() + 20, Set.of(), 180F, 20F, true);
 			return Vec3.atBottomCenterOf(at);
 		});
 	}

@@ -4,7 +4,7 @@
 
 Four wild dragons roost in the far End: ember, gilded, chorus and pale. Each has her own country, her own way of fighting, and an egg you can only get by killing her.
 
-![A gilded dragon sitting up on her roost, a round of pale brick and black stone at the edge of an End island, her wings folded behind her](screenshots/gilded-roost.jpg)
+![A red, horned ember dragon sitting up on her roost, a round of black basalt and glowing magma sunk into an End island, her wings folded behind her](screenshots/ember-roost.jpg)
 
 Once you have an elytra and a few shulker boxes, the End is a very large place with nothing else in it. This puts something out there past the cities: a gold speck circling over a bare island, and a reason to go and see.
 
@@ -15,9 +15,9 @@ Once you have an elytra and a few shulker boxes, the End is a very large place w
 - **Chorus Dragon**, over the chorus groves of the highlands. She blinks from place to place when you hit her in the air, and her breath sends you a short way off, always onto solid ground.
 - **Pale Dragon**, over the barrens at the islands' edges. The smallest and fastest. Her breath is cold: it freezes and slows you, and leather keeps the frost off.
 
-No two are quite the same size, but the smallest ember dragon is larger than the largest gilded one, and so on down through chorus to pale.
+Each has horns, a ridge and a tail of her own, so you can tell her by her outline: flame, gold plate, chorus stalks or icicles. No two are quite the same size, but the smallest ember dragon is larger than the largest gilded one, and so on down through chorus to pale.
 
-![The four in flight from a long way off against the End's dark sky, largest first: red with orange wings, gold, purple with pale wings, and small and ice blue](screenshots/wild-dragons.jpg)
+![The four in flight side by side against the End's dark sky, largest first: red with a fin like flame down her back, gold, purple with pale wings, and small and ice blue](screenshots/wild-dragons.jpg)
 
 ## Finding one
 

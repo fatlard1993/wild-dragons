@@ -1,8 +1,13 @@
 # The dragons
 
-Each is built from the ender dragon's own parts, in her own proportions: the ember dragon long in the wing and horned, the gilded dragon broad and plated, the chorus dragon long in the neck and tail, the pale dragon slight, on wings too big for her.
+Each has the ender dragon's build in her own proportions, and an outline of her own, so you can tell which is coming before you can make out her colour:
 
-![A gilded dragon in flight against the End's dark sky, a wing raised, its membrane dark between pale bones](../screenshots/gilded-dragon-in-flight.jpg)
+- **Ember:** long in the wing. Dark horns that sweep back and curl up, a fin like flame at each cheek and all down her back, and a flame for a tail.
+- **Gilded:** broad and heavy. A bull's horns, a slab of gold for a brow, plates overlapping down her back, and a spiked mace at the end of her tail.
+- **Chorus:** long in the neck and tail. Bare chorus stalks branch along her spine and fork at the end of her tail, and each horn carries one small flower.
+- **Pale:** slight, on wings too big for her. Straight thin horns and a crest tipped with ice, icicles standing along her spine, and a fan of ice shards for a tail.
+
+![The four from above, each over the same End island: ember with her flame fin, gilded with plates down her back, chorus with stalks along her spine, pale with a row of icicles](../screenshots/four-outlines.jpg)
 
 | | Ember | Gilded | Chorus | Pale |
 |---|---|---|---|---|
