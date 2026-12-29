@@ -41,6 +41,11 @@ public final class RoostPiece extends StructurePiece {
 			floor.getX() + radius, floor.getY() + Roosts.HEADROOM, floor.getZ() + radius);
 	}
 
+	/** Whether this one has an egg in it: one roost in {@link Roosts#EGG_ONE_IN}, settled with the roost and not by who comes. */
+	public static boolean hasEgg(long seed) {
+		return RandomSource.create(seed ^ 0xE66L).nextInt(Roosts.EGG_ONE_IN) == 0;
+	}
+
 	public DragonKind kind() {
 		return kind;
 	}
@@ -68,6 +73,8 @@ public final class RoostPiece extends StructurePiece {
 		if (dragon == null) return;
 		dragon.snapTo(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 0.5, random.nextFloat() * 360F, 0F);
 		dragon.settleAt(floor.above());
+		BlockPos egg = hasEgg(seed) ? Roosts.layEgg(level, kind, floor, RandomSource.create(seed)) : null;
+		if (egg != null) dragon.brood(egg);
 		dragon.setMood(WildDragon.Mood.ROOSTING);
 		level.addFreshEntityWithPassengers(dragon);
 	}

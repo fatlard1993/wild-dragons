@@ -43,6 +43,17 @@ So one is tougher than anything else you meet out there, and well short of the e
 
 One who cannot see you for a while, because you are under a roof, goes and lies down too.
 
+## With an egg in the nest
+
+About one dragon in six has an egg on the floor of her roost, and is named as brooding on her bar, which is notched. Against others of her kind she has:
+
+- twice the health, and 6 more armor
+- blows, breath and lava spat at you that do half as much again (lava on the ground is only lava)
+- 2 more attacks before she tires, and two fifths less time between attacks and lying spent
+- three times the experience
+
+She is so for good, whatever becomes of the egg.
+
 ## The small print
 
 - **The ember dragon's fire** is fire: Fire Resistance stops the breath, the lava and the burning, and none of her swoop.

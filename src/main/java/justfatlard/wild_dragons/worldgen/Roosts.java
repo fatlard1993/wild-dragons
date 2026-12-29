@@ -1,5 +1,8 @@
 package justfatlard.wild_dragons.worldgen;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.core.Direction;
+import justfatlard.wild_dragons.WildDragons;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,9 +27,9 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
- * A dragon's roost: a round of ground trodden flat, laid in her kind's stone, with a broken rim. No
- * egg and nothing to take, but for a gilded dragon's gold where something puts gold in the End, and an ember
- * dragon's small pool of lava.
+ * A dragon's roost: a round of ground trodden flat, laid in her kind's stone, with a broken rim. Nothing
+ * to take but a gilded dragon's gold where something puts gold in the End, an ember dragon's small pool of
+ * lava, and in a few of them an egg.
  *
  * <p>Where roosts go is data, under {@code data/wild-dragons-justfatlard/worldgen/}.
  */
@@ -45,6 +48,7 @@ public final class Roosts {
 	/** Room above it, cut out of any ground that rises into it. */
 	static final int HEADROOM = 4;
 	private static final int VEIN = 9;
+	public static final int EGG_ONE_IN = 6;
 
 	static StructureType<RoostStructure> ROOST;
 	static StructurePieceType ROOST_PIECE;
@@ -124,6 +128,26 @@ public final class Roosts {
 			if (vein == at) at = at.below();
 			if (at.getY() < floor.getY() - 3) break;
 		}
+	}
+
+	/** Her egg, on the floor inside the rim and clear of where she lies; where it is, or null with nowhere to put it. */
+	static @Nullable BlockPos layEgg(WorldGenLevel level, DragonKind kind, BlockPos floor, RandomSource random) {
+		int out = radius(kind) - 2;
+		double turn = random.nextDouble() * Math.PI * 2;
+		for (int i = 0; i < 16; i++) {
+			double way = turn + i * Math.PI / 8;
+			BlockPos at = floor.offset((int) Math.round(Math.cos(way) * out), 1, (int) Math.round(Math.sin(way) * out));
+			BlockState under = level.getBlockState(at.below());
+			if (!level.getBlockState(at).isAir() || !under.isSolidRender() || beside(level, at.below(), Blocks.LAVA)) continue;
+			level.setBlock(at, WildDragons.egg(kind).defaultBlockState(), 2);
+			return at;
+		}
+		return null;
+	}
+
+	private static boolean beside(WorldGenLevel level, BlockPos at, Block what) {
+		for (Direction side : Direction.Plane.HORIZONTAL) if (level.getBlockState(at.relative(side)).is(what)) return true;
+		return false;
 	}
 
 	/** Four blocks of lava let into the floor, off to one side of her: floor all round it and stone under, so it runs nowhere. */

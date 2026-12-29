@@ -26,7 +26,6 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.DragonEggBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -58,7 +57,7 @@ public final class WildDragons {
 			TYPES.put(kind, type);
 			KINDS.put(type, kind);
 
-			Block egg = new DragonEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DRAGON_EGG)
+			Block egg = new WildEggBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.DRAGON_EGG)
 				.setId(ResourceKey.create(Registries.BLOCK, Main.id(kind.eggId))));
 			EGGS.put(kind, egg);
 			Item.Properties eggItem = new Item.Properties();

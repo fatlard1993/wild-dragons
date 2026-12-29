@@ -31,7 +31,9 @@ A gilded dragon roosts by gold when there is gold in the End to roost by: with a
 
 An ember roost has four blocks of lava let into its floor. With Baby Ender Dragon, an egg warms in it as in any other. Her own egg does not burn, and is never set down in it.
 
-Nothing else at a roost is worth taking, and there is never an egg in it.
+## An egg
+
+About one roost in six has an egg of her kind on its floor, inside the rim. [She fights harder for it](dragons.md#with-an-egg-in-the-nest). While she lives it does not jump away when touched, cannot be dug up, does not fall, and does not hatch, and she comes for whoever touched it. With her dead it is an egg like any other. A piston still knocks it loose, if you can keep her off you long enough to set one.
 
 ## Changing it
 

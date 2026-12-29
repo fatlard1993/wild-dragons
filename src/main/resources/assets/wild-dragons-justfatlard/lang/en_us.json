@@ -15,5 +15,7 @@
 	"entity.wild-dragons-justfatlard.pale_dragon": "Pale Dragon",
 	"block.wild-dragons-justfatlard.pale_dragon_egg": "Pale Dragon Egg",
 	"item.wild-dragons-justfatlard.pale_dragon_spawn_egg": "Pale Dragon Spawn Egg",
-	"structure.wild-dragons-justfatlard.pale_roost": "Pale Roost"
+	"structure.wild-dragons-justfatlard.pale_roost": "Pale Roost",
+	"wild-dragons-justfatlard.brooding": "Brooding %s",
+	"wild-dragons-justfatlard.egg_kept": "It will not budge while she lives"
 }

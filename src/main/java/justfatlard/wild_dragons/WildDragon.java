@@ -7,6 +7,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import justfatlard.pandorical.api.PandoricalApi;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
@@ -98,9 +100,18 @@ public class WildDragon extends Mob implements Enemy {
 	private static final int WEDGED_AFTER = 40;
 	private static final int XP = 50;
 
+	/** What an egg in her nest makes of her: more health, harder blows, and less time between and after them. */
+	public static final double BROODING_HEALTH = 2;
+	public static final double BROODING_ARMOR = 6;
+	public static final float BROODING_BLOWS = 1.5F;
+	public static final int BROODING_ATTACKS = 2;
+	private static final double BROODING_REST = 0.6;
+
 	public enum Mood { CIRCLING, SWOOPING, BREATHING, SPITTING, LANDING, SPENT, ROOSTING }
 
 	private @Nullable BlockPos roost;
+	/** Where her egg lies, if she has one. She fights as hard for it when it has been got out from under her. */
+	private @Nullable BlockPos nest;
 	private Mood mood = Mood.CIRCLING;
 	private int moodTicks;
 	/** Attacks made since she last rested. */
@@ -163,6 +174,46 @@ public class WildDragon extends Mob implements Enemy {
 	/** This is where she lives now: the block her feet rest in. */
 	public void settleAt(BlockPos home) {
 		this.roost = home.immutable();
+	}
+
+	/** She has an egg here, and fights as one who has. Once, as she is made. */
+	public void brood(BlockPos egg) {
+		this.nest = egg.immutable();
+		this.xpReward = XP * 3;
+		this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(kind().health * BROODING_HEALTH);
+		this.getAttribute(Attributes.ARMOR).setBaseValue(kind().armor + BROODING_ARMOR);
+		this.setHealth(this.getMaxHealth());
+	}
+
+	public @Nullable BlockPos nest() {
+		return nest;
+	}
+
+	public boolean isBrooding() {
+		return nest != null;
+	}
+
+	/** The living dragon whose nest this is, if it is anybody's. */
+	static @Nullable WildDragon guarding(ServerLevel level, BlockPos egg) {
+		for (WildDragon dragon : level.getEntitiesOfClass(WildDragon.class, new AABB(egg).inflate(LEASH + 16))) {
+			if (egg.equals(dragon.nest) && dragon.isAlive()) return dragon;
+		}
+		return null;
+	}
+
+	/** Said to whoever tried, since an egg that only sits there reads as a fault; and she comes for them. */
+	void eggTouched(Player by) {
+		if (by instanceof ServerPlayer player) player.sendSystemMessage(Component.translatableWithFallback(
+			"wild-dragons-justfatlard.egg_kept", "It will not budge while she lives"), true);
+		if (this.getTarget() == null && worthFighting(by)) anger(by);
+	}
+
+	private float blow(float usual) {
+		return isBrooding() ? usual * BROODING_BLOWS : usual;
+	}
+
+	private int rest(int usual) {
+		return isBrooding() ? (int) (usual * BROODING_REST) : usual;
 	}
 
 	/** Straight to a mood, as if she had come to it herself. */
@@ -275,8 +326,8 @@ public class WildDragon extends Mob implements Enemy {
 			if (moodTicks > 1200) turnTo(Mood.LANDING);
 			return;
 		}
-		if (moodTicks < kind.gap) return;
-		if (attacksMade >= kind.attacks) turnTo(Mood.LANDING);
+		if (moodTicks < rest(kind.gap)) return;
+		if (attacksMade >= kind.attacks + (isBrooding() ? BROODING_ATTACKS : 0)) turnTo(Mood.LANDING);
 		else if (this.hasLineOfSight(target)) {
 			boolean breath = kind.breathes() && attacksMade % 2 == (kind == DragonKind.CHORUS ? 0 : 1);
 			if (breath && kind == DragonKind.CHORUS) blink(level);
@@ -326,7 +377,7 @@ public class WildDragon extends Mob implements Enemy {
 	private void strike(ServerLevel level, LivingEntity struck) {
 		DragonKind kind = kind();
 		this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		if (!struck.hurtServer(level, this.damageSources().mobAttack(this), kind.blow)) return;
+		if (!struck.hurtServer(level, this.damageSources().mobAttack(this), blow(kind.blow))) return;
 		level.playSound(null, this, SoundEvents.PHANTOM_BITE, SoundSource.HOSTILE, 1.5F, kind.pitch * 0.7F);
 		if (kind != DragonKind.GILDED) return;
 		// Her weight behind it, but never into the void: with no ground that way, it only lifts them.
@@ -401,13 +452,13 @@ public class WildDragon extends Mob implements Enemy {
 	private void scorch(ServerLevel level, LivingEntity caught) {
 		DamageSource source = this.damageSources().mobAttack(this);
 		if (kind() == DragonKind.EMBER) {
-			if (caught.hurtServer(level, fire(), 2.0F)) caught.igniteForSeconds(4);
+			if (caught.hurtServer(level, fire(), blow(2.0F))) caught.igniteForSeconds(4);
 		} else if (kind() == DragonKind.PALE) {
-			if (!caught.hurtServer(level, source, 2.0F)) return;
+			if (!caught.hurtServer(level, source, blow(2.0F))) return;
 			// The game's own Freezing, so leather keeps the frost off.
 			caught.addEffect(new MobEffectInstance(MobEffects.FREEZING, CHILL_TICKS), this);
 			if (caught.canFreeze()) caught.setTicksFrozen(Math.max(caught.getTicksFrozen(), FROST_TICKS));
-		} else if (!warped.contains(caught.getUUID()) && caught.hurtServer(level, source, 3.0F)) {
+		} else if (!warped.contains(caught.getUUID()) && caught.hurtServer(level, source, blow(3.0F))) {
 			warped.add(caught.getUUID());
 			warp(level, caught);
 		}
@@ -463,7 +514,7 @@ public class WildDragon extends Mob implements Enemy {
 		level.sendParticles(ParticleTypes.FLAME, gob.at.x, gob.at.y, gob.at.z, 6, 0.2, 0.2, 0.2, 0.01);
 		level.sendParticles(ParticleTypes.LAVA, gob.at.x, gob.at.y, gob.at.z, 2, 0.1, 0.1, 0.1, 0);
 		for (LivingEntity caught : level.getEntitiesOfClass(LivingEntity.class, new AABB(gob.at, gob.at).inflate(0.5), this::mayStrike)) {
-			if (caught.hurtServer(level, fire(), 4.0F)) caught.igniteForSeconds(4);
+			if (caught.hurtServer(level, fire(), blow(4.0F))) caught.igniteForSeconds(4);
 			// Down at their feet, if there is ground there.
 			BlockPos under = Footing.under(level, caught.blockPosition().above(), 4);
 			if (under != null) splash(level, new Vec3(caught.getX(), under.getY(), caught.getZ()));
@@ -600,10 +651,10 @@ public class WildDragon extends Mob implements Enemy {
 			if (before && this.getBoundingBox().inflate(1.8).intersects(target.getBoundingBox())) {
 				biteWait = BITE_EVERY;
 				this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-				target.hurtServer(level, this.damageSources().mobAttack(this), kind().blow / 2);
+				target.hurtServer(level, this.damageSources().mobAttack(this), blow(kind().blow / 2));
 			}
 		}
-		if (moodTicks > kind().spent) takeOff();
+		if (moodTicks > rest(kind().spent)) takeOff();
 	}
 
 	private void roostAwhile() {
@@ -731,6 +782,10 @@ public class WildDragon extends Mob implements Enemy {
 	private void showBar(ServerLevel level) {
 		bar.setProgress(this.getHealth() / this.getMaxHealth());
 		if (this.tickCount % 10 != 0) return;
+		if (isBrooding()) {
+			bar.setOverlay(BossBarOverlay.NOTCHED_10);
+			bar.setName(Component.translatableWithFallback("wild-dragons-justfatlard.brooding", "Brooding %s", this.getDisplayName()));
+		}
 		if (this.getTarget() == null) {
 			bar.removeAllPlayers();
 			return;
@@ -865,6 +920,7 @@ public class WildDragon extends Mob implements Enemy {
 	protected void addAdditionalSaveData(ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.storeNullable("roost", BlockPos.CODEC, roost);
+		output.storeNullable("nest", BlockPos.CODEC, nest);
 		output.putBoolean("resting", mood == Mood.ROOSTING);
 	}
 
@@ -872,6 +928,8 @@ public class WildDragon extends Mob implements Enemy {
 	protected void readAdditionalSaveData(ValueInput input) {
 		super.readAdditionalSaveData(input);
 		roost = input.read("roost", BlockPos.CODEC).orElse(null);
+		nest = input.read("nest", BlockPos.CODEC).orElse(null);
+		if (nest != null) this.xpReward = XP * 3;
 		// A fight is not picked up where it was left, only her rest is.
 		turnTo(input.getBooleanOr("resting", false) ? Mood.ROOSTING : Mood.CIRCLING);
 	}

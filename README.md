@@ -2,7 +2,7 @@
 
 <a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/wild-dragons"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>
 
-Four wild dragons roost in the far End: ember, gilded, chorus and pale. Each has her own country, her own way of fighting, and an egg you can only get by killing her.
+Four wild dragons roost in the far End: ember, gilded, chorus and pale. Each has her own country, her own way of fighting, and an egg you can only get by killing her. A few have one in the nest already, and those fight far harder.
 
 ![A red, horned ember dragon sitting up on her roost, a round of black basalt and glowing magma sunk into an End island, her wings folded behind her](screenshots/ember-roost.jpg)
 
@@ -33,7 +33,9 @@ Each has horns, a ridge and a tail of her own, so you can tell her by her outlin
 
 ## Her egg
 
-**Every wild dragon leaves one egg of her own kind when she dies**, and there is no other way to get one: none in her roost, none in any chest. One that dies over the void leaves it on her roost.
+**Every wild dragon leaves one egg of her own kind when she dies.** One that dies over the void leaves it on her roost.
+
+**About one roost in six has an egg in it too**, and she is brooding: twice the health, blows half as hard again, more of them before she tires, and a shorter rest after. The bar with her name on it says so. Her egg will not budge for anybody while she lives, and touching it brings her down on you. Kill her and you have two.
 
 With [Baby Ender Dragon](https://github.com/fatlard1993/baby-ender-dragon) the egg hatches in lava, as the ender dragon's does, and grows through the same four stages in its own colours, her horns, ridge and tail growing in from nubs. A grown one is a wild dragon again and roosts where it grew up. On its own the egg is a trophy.
 
