@@ -54,7 +54,7 @@ Roosts are laid as the land is made, so they are only in parts of the End nobody
 
 ### Pandorical
 
-[Pandorical](https://github.com/fatlard1993/pandorical) is required on the server (the version this mod needs is in its `fabric.mod.json`), and on a player's client to see a dragon as a dragon; the mod will not load without it, or without [Fabric API](https://modrinth.com/mod/fabric-api), on the server. A player without Pandorical sees a ghast in her place, and it fights like a dragon.
+[Pandorical](https://github.com/fatlard1993/pandorical) is required on the server (the version this mod needs is in its `fabric.mod.json`), and on every Java player's own game, which cannot join without it; the mod will not load without it, or without [Fabric API](https://modrinth.com/mod/fabric-api), on the server.
 
 ### Development
 

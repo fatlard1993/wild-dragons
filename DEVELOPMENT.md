@@ -10,7 +10,7 @@ Compiles against Pandorical's working tree as a subproject, and against Baby End
 
 ## Installing
 
-Server-side. Drop the jar in the server's `mods/` alongside Pandorical 15.21 or later. Players need Pandorical client-side to see the dragons; without it they are sent a ghast.
+Server-side. Drop the jar in the server's `mods/` alongside Pandorical 15.21 or later. Players need Pandorical on their own game to join, and it is what draws the dragons.
 
 ## How it fits together
 
