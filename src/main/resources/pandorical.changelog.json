@@ -2,6 +2,12 @@
 	"group": "Creatures",
 	"overview": "Four wild dragons roost in the far End, each with a fight of her own and one egg to win from her",
 	"versions": {
+		"0.1.1": [
+			"The wild dragons' spawn eggs are drawn afresh, each with her own horns, eyes and markings, instead of a flat recolour of the ender dragon's.",
+			"A fourth wild dragon: the ember dragon, red, horned and the largest of them, whose breath sets you alight and leaves lava on the ground it touches.",
+			"Each wild dragon has an outline of her own: flame fins, bull horns and a mace tail, chorus stalks, or icicles.",
+			"Raised from her egg, a wild dragon's young have her horns, ridge and tail, growing in from nubs at each stage."
+		],
 		"0.1.0": [
 			"Gilded, chorus and pale dragons roost on the End's outer islands, from 2,000 blocks out and more of them the further you go.",
 			"Each guards her roost in her own way, lands when she tires, and leaves her egg when she is killed."
