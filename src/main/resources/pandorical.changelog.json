@@ -2,6 +2,9 @@
 	"group": "Creatures",
 	"overview": "Four wild dragons roost in the far End, each with a fight of her own and one egg to win from her",
 	"versions": {
+		"0.1.2": [
+			"About one wild dragon's roost in six has an egg in it, and the dragon there is far harder to kill for it."
+		],
 		"0.1.1": [
 			"The wild dragons' spawn eggs are drawn afresh, each with her own horns, eyes and markings, instead of a flat recolour of the ender dragon's.",
 			"A fourth wild dragon: the ember dragon, red, horned and the largest of them, whose breath sets you alight and leaves lava on the ground it touches.",
